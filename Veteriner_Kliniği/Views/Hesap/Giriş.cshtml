@@ -1,0 +1,39 @@
+@model Giriş_Modeli
+@{
+    ViewData["Title"] = "Giriş Yap";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <div class="kart">
+            <h1 class="h4 mb-3 text-marka"><i class="bi bi-box-arrow-in-right"></i> Giriş Yap</h1>
+            <form asp-controller="Hesap" asp-action="Giriş" method="post">
+                <input type="hidden" name="dönüş_adresi" value="@ViewBag.dönüş_adresi" />
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+                <div class="mb-3">
+                    <label asp-for="e_posta" class="form-label"></label>
+                    <input asp-for="e_posta" class="form-control" autocomplete="username" />
+                    <span asp-validation-for="e_posta" class="text-danger small"></span>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="şifre" class="form-label"></label>
+                    <input asp-for="şifre" class="form-control" autocomplete="current-password" />
+                    <span asp-validation-for="şifre" class="text-danger small"></span>
+                </div>
+                <div class="form-check mb-3">
+                    <input type="checkbox" id="beni_hatirla" name="beni_hatırla" value="true" class="form-check-input" checked="@Model.beni_hatırla" />
+                    <input type="hidden" name="beni_hatırla" value="false" />
+                    <label for="beni_hatirla" class="form-check-label">@Html.DisplayNameFor(m => m.beni_hatırla)</label>
+                </div>
+                <button type="submit" class="btn btn-marka w-100">Giriş Yap</button>
+            </form>
+            <p class="text-center small mt-3 mb-0">
+                Hesabınız yok mu? <a asp-controller="Hesap" asp-action="Kayıt">Kayıt olun</a>
+            </p>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_Doğrulama_Scriptleri" />
+}

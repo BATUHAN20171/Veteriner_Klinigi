@@ -1,0 +1,112 @@
+@model Profil_Modeli
+@{
+    ViewData["Title"] = "Profilim";
+    var yeni_anahtar = TempData["yeni_anahtar"] as string;
+    var mcp_adresi = Context.Request.Scheme + "://" + Context.Request.Host + "/mcp";
+}
+
+<h1 class="h3 mb-3 text-marka"><i class="bi bi-person-circle"></i> Profilim</h1>
+
+<div class="row">
+    <div class="col-lg-6">
+        <div class="kart">
+            <h5 class="mb-3">Hesap Bilgileri</h5>
+            <form asp-controller="Hesap" asp-action="Profil" method="post">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+                <div class="mb-3">
+                    <label asp-for="e_posta" class="form-label"></label>
+                    <input id="e_posta" class="form-control" value="@Model.e_posta" readonly />
+                    <div class="form-text">E-posta adresi giriş için kullanıldığından değiştirilemez.</div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-6 mb-3">
+                        <label asp-for="ad" class="form-label"></label>
+                        <input asp-for="ad" class="form-control" />
+                        <span asp-validation-for="ad" class="text-danger small"></span>
+                    </div>
+                    <div class="col-sm-6 mb-3">
+                        <label asp-for="soyad" class="form-label"></label>
+                        <input asp-for="soyad" class="form-control" />
+                        <span asp-validation-for="soyad" class="text-danger small"></span>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="telefon" class="form-label"></label>
+                    <input asp-for="telefon" class="form-control" />
+                    <span asp-validation-for="telefon" class="text-danger small"></span>
+                </div>
+                <div class="mb-3">
+                    <span class="me-1">Rolleriniz:</span>
+                    @foreach (var rol in Model.roller)
+                    {
+                        <span class="badge text-bg-secondary me-1">@rol</span>
+                    }
+                </div>
+                <button type="submit" class="btn btn-marka"><i class="bi bi-save"></i> Kaydet</button>
+            </form>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="kart">
+            <h5 class="mb-3"><i class="bi bi-key"></i> MCP Anahtarı</h5>
+            <p class="small text-muted">
+                MCP anahtarı ile yapay zekâ asistanları hesabınıza bağlanıp hayvanlarınızı, aşı takviminizi ve randevularınızı görebilir, randevu oluşturabilir.
+            </p>
+            <p>
+                Durum:
+                @if (Model.anahtar_var_mı)
+                {
+                    <span class="badge text-bg-success">Anahtar tanımlı</span>
+                }
+                else
+                {
+                    <span class="badge text-bg-secondary">Anahtar yok</span>
+                }
+            </p>
+
+            @if (!string.IsNullOrEmpty(yeni_anahtar))
+            {
+                <div class="alert alert-warning">
+                    <label for="yeni_anahtar" class="form-label fw-semibold">Yeni anahtarınız</label>
+                    <div class="input-group">
+                        <input type="text" id="yeni_anahtar" class="form-control font-monospace" value="@yeni_anahtar" readonly />
+                        <button type="button" id="anahtar_kopyala" class="btn btn-outline-secondary"><i class="bi bi-clipboard"></i> Kopyala</button>
+                    </div>
+                    <div class="form-text">Bu anahtar yalnızca şimdi gösteriliyor.</div>
+                </div>
+            }
+
+            <div class="d-flex gap-2 mb-3">
+                <form asp-controller="Hesap" asp-action="Anahtar_Üret" method="post">
+                    <button type="submit" class="btn btn-marka">
+                        <i class="bi bi-arrow-repeat"></i> @(Model.anahtar_var_mı ? "Anahtarı Yenile" : "Anahtar Üret")
+                    </button>
+                </form>
+                @if (Model.anahtar_var_mı)
+                {
+                    <form asp-controller="Hesap" asp-action="Anahtar_Sil" method="post" class="silme-formu" data-mesaj="MCP anahtarınız silinecek. Bu anahtarı kullanan uygulamalar bağlanamayacak. Emin misiniz?">
+                        <button type="submit" class="btn btn-outline-danger"><i class="bi bi-trash"></i> Anahtarı Sil</button>
+                    </form>
+                }
+            </div>
+
+            <h6>Bağlantı bilgileri</h6>
+            <table class="table table-sm small mb-0">
+                <tbody>
+                    <tr>
+                        <th class="text-nowrap">MCP adresi</th>
+                        <td><code>@mcp_adresi</code></td>
+                    </tr>
+                    <tr>
+                        <th class="text-nowrap">Başlık</th>
+                        <td><code>Authorization: Bearer &lt;anahtar&gt;</code></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_Doğrulama_Scriptleri" />
+}

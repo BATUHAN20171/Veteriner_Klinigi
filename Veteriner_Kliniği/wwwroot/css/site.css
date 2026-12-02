@@ -1,31 +1,149 @@
-html {
-  font-size: 14px;
-}
-
-@media (min-width: 768px) {
-  html {
-    font-size: 16px;
-  }
-}
-
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+:root {
+    --marka: #1f6f8b;
+    --marka-koyu: #155266;
 }
 
 html {
-  position: relative;
-  min-height: 100%;
+    position: relative;
+    min-height: 100%;
 }
 
 body {
-  margin-bottom: 60px;
+    background-color: #f5f8fa;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
 }
 
-.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
-  color: var(--bs-secondary-color);
-  text-align: end;
+body > .container {
+    flex: 1 0 auto;
 }
 
-.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
-  text-align: start;
+.bg-marka {
+    background-color: var(--marka);
+}
+
+.text-marka {
+    color: var(--marka);
+}
+
+.btn-marka {
+    background-color: var(--marka);
+    border-color: var(--marka);
+    color: #fff;
+}
+
+.btn-marka:hover,
+.btn-marka:focus {
+    background-color: var(--marka-koyu);
+    border-color: var(--marka-koyu);
+    color: #fff;
+}
+
+.navbar .nav-link,
+.navbar .navbar-brand {
+    color: #fff;
+}
+
+.navbar .nav-link:hover {
+    color: #d8eef5;
+}
+
+.kart {
+    background-color: #fff;
+    border: 1px solid #e1e8ed;
+    border-radius: 8px;
+    padding: 1.25rem;
+    margin-bottom: 1.25rem;
+}
+
+.kart h5 {
+    color: var(--marka-koyu);
+}
+
+.karsilama {
+    background-color: #e3f1f6;
+    border-left: 5px solid var(--marka);
+    border-radius: 8px;
+    padding: 2rem;
+    margin-bottom: 1.5rem;
+}
+
+.karsilama h1 {
+    color: var(--marka-koyu);
+    font-weight: 600;
+}
+
+.hayvan-foto {
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+    border-radius: 6px;
+}
+
+.hayvan-foto-buyuk {
+    width: 100%;
+    max-height: 320px;
+    object-fit: cover;
+    border-radius: 8px;
+}
+
+.foto-yok {
+    height: 180px;
+    border-radius: 6px;
+    background-color: #e9eef2;
+    color: #9aa9b5;
+    font-size: 3.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.saat-dugmesi {
+    margin: 0 .4rem .4rem 0;
+}
+
+.saat-dugmesi.active {
+    background-color: var(--marka);
+    border-color: var(--marka);
+    color: #fff;
+}
+
+.istatistik {
+    background-color: #fff;
+    border: 1px solid #e1e8ed;
+    border-radius: 8px;
+    padding: 1rem;
+    text-align: center;
+    margin-bottom: 1rem;
+}
+
+.istatistik .sayi {
+    font-size: 1.8rem;
+    font-weight: 600;
+    color: var(--marka);
+}
+
+.istatistik .baslik {
+    color: #6c7a86;
+    font-size: .9rem;
+}
+
+.table thead th {
+    color: var(--marka-koyu);
+    white-space: nowrap;
+}
+
+.validation-summary-valid {
+    display: none;
+}
+
+.field-validation-error,
+.validation-summary-errors {
+    color: #c0392b;
+    font-size: .875rem;
+}
+
+.input-validation-error {
+    border-color: #c0392b;
 }

@@ -1,0 +1,10 @@
+@{
+    ViewData["Title"] = "Hata " + ViewBag.kod;
+}
+
+<div class="kart text-center py-5">
+    <div class="display-3 text-marka fw-semibold">@ViewBag.kod</div>
+    <h1 class="h4 mt-2">@ViewBag.mesaj</h1>
+    <p class="text-muted">Adresi kontrol edebilir ya da ana sayfadan devam edebilirsiniz.</p>
+    <a class="btn btn-marka" asp-controller="Anasayfa" asp-action="Index"><i class="bi bi-house"></i> Ana sayfaya dön</a>
+</div>

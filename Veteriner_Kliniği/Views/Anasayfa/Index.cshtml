@@ -1,0 +1,237 @@
+@model Anasayfa_Modeli
+@{
+    ViewData["Title"] = "Ana Sayfa";
+    var oturum_açık = User.Identity?.IsAuthenticated == true;
+    var veteriner_mi = User.IsInRole(Roller.veteriner) && !User.IsInRole(Roller.admin);
+    var personel_mi = User.IsInRole(Roller.admin) || User.IsInRole(Roller.veteriner);
+}
+
+<div class="karsilama">
+    <div class="row align-items-center">
+        <div class="col-md-8">
+            <h1 class="h2">@(Model.klinik?.ad ?? "Mavi Pati Veteriner Kliniği")</h1>
+            <p class="lead mb-0">Evcil dostlarınızın muayene, aşı ve tedavi randevularını buradan kolayca alabilir, aşı takvimlerini takip edebilirsiniz.</p>
+        </div>
+        <div class="col-md-4 text-md-end mt-3 mt-md-0">
+            @if (!veteriner_mi)
+            {
+                <a class="btn btn-marka btn-lg" asp-controller="Randevu" asp-action="Ekle"><i class="bi bi-calendar-plus"></i> Randevu Al</a>
+            }
+            else
+            {
+                <a class="btn btn-marka btn-lg" asp-controller="Randevu" asp-action="Index"><i class="bi bi-calendar-check"></i> Randevularım</a>
+            }
+        </div>
+    </div>
+</div>
+
+@if (oturum_açık)
+{
+    <div class="row">
+        <div class="col-sm-6 col-lg-3">
+            <div class="istatistik">
+                <div class="sayi">@Model.hayvan_sayısı</div>
+                <div class="baslik">@(personel_mi ? "Kayıtlı Hayvan" : "Hayvanım")</div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="istatistik">
+                <div class="sayi">@Model.bekleyen_randevu_sayısı</div>
+                <div class="baslik">Bekleyen Randevu</div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="istatistik">
+                <div class="sayi">@Model.yaklaşan_randevular.Count</div>
+                <div class="baslik">Yaklaşan Randevu</div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="istatistik">
+                <div class="sayi">@Model.yaklaşan_aşılar.Count</div>
+                <div class="baslik">Yaklaşan Aşı</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-7">
+            <div class="kart">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h5 class="mb-0"><i class="bi bi-calendar-event"></i> Yaklaşan Randevular</h5>
+                    <a asp-controller="Randevu" asp-action="Index" class="small">Tümü</a>
+                </div>
+                @if (Model.yaklaşan_randevular.Count == 0)
+                {
+                    <p class="text-muted mb-0">Yaklaşan randevunuz bulunmuyor.</p>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-sm align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Tarih</th>
+                                    <th>Hayvan</th>
+                                    <th>Hizmet</th>
+                                    <th>Veteriner</th>
+                                    <th>Durum</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var randevu in Model.yaklaşan_randevular)
+                                {
+                                    <tr>
+                                        <td><a asp-controller="Randevu" asp-action="Detay" asp-route-id="@randevu.id">@Biçim.tarih_saat(randevu.başlangıç)</a></td>
+                                        <td>@randevu.evcil_hayvan?.ad</td>
+                                        <td>@randevu.hizmet?.ad</td>
+                                        <td>@randevu.veteriner?.tam_ad</td>
+                                        <td><partial name="_Durum_Rozeti" model="randevu.durum" /></td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="kart">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h5 class="mb-0"><i class="bi bi-shield-plus"></i> Yaklaşan Aşılar</h5>
+                    <a asp-controller="Aşı" asp-action="Index" class="small">Tümü</a>
+                </div>
+                @if (Model.yaklaşan_aşılar.Count == 0)
+                {
+                    <p class="text-muted mb-0">Önümüzdeki @Aşı_Servisi.yakın_gün gün içinde yapılacak aşı yok.</p>
+                }
+                else
+                {
+                    <ul class="list-group list-group-flush">
+                        @foreach (var satır in Model.yaklaşan_aşılar)
+                        {
+                            <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+                                <div>
+                                    <strong>@satır.kayıt.evcil_hayvan?.ad</strong> - @satır.kayıt.aşı_adı
+                                    <div class="small text-muted">@Biçim.tarih(satır.kayıt.sonraki_doz_tarihi)</div>
+                                </div>
+                                <span class="badge text-bg-@(Biçim.aşı_rengi(satır.durum))">@satır.durum</span>
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+        </div>
+    </div>
+}
+
+<div class="row">
+    <div class="col-lg-5">
+        <div class="kart">
+            <h5><i class="bi bi-geo-alt"></i> İletişim</h5>
+            @if (Model.klinik != null)
+            {
+                <p class="mb-1"><strong>@Model.klinik.ad</strong></p>
+                @if (!string.IsNullOrWhiteSpace(Model.klinik.adres))
+                {
+                    <p class="mb-1">@Model.klinik.adres</p>
+                }
+                @if (!string.IsNullOrWhiteSpace(Model.klinik.telefon))
+                {
+                    <p class="mb-1"><i class="bi bi-telephone"></i> @Model.klinik.telefon</p>
+                }
+                @if (!string.IsNullOrWhiteSpace(Model.klinik.e_posta))
+                {
+                    <p class="mb-0"><i class="bi bi-envelope"></i> @Model.klinik.e_posta</p>
+                }
+            }
+            else
+            {
+                <p class="text-muted mb-0">Klinik bilgileri henüz girilmemiş.</p>
+            }
+        </div>
+        <div class="kart">
+            <h5><i class="bi bi-clock"></i> Çalışma Saatleri</h5>
+            @if (Model.saatler.Count == 0)
+            {
+                <p class="text-muted mb-0">Çalışma saatleri henüz girilmemiş.</p>
+            }
+            else
+            {
+                <table class="table table-sm mb-0">
+                    <tbody>
+                        @foreach (var saat in Model.saatler)
+                        {
+                            <tr>
+                                <td>@saat.gün</td>
+                                <td class="text-end">
+                                    @if (saat.açık_mı)
+                                    {
+                                        @(Biçim.saat(saat.açılış) + " - " + Biçim.saat(saat.kapanış))
+                                    }
+                                    else
+                                    {
+                                        <span class="text-danger">Kapalı</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="kart">
+            <h5><i class="bi bi-clipboard2-pulse"></i> Hizmetlerimiz</h5>
+            @if (Model.hizmetler.Count == 0)
+            {
+                <p class="text-muted mb-0">Şu an listelenecek hizmet yok.</p>
+            }
+            else
+            {
+                <div class="row g-3">
+                    @foreach (var hizmet in Model.hizmetler)
+                    {
+                        <div class="col-md-6">
+                            <div class="border rounded p-3 h-100 bg-white">
+                                <h6 class="text-marka mb-1">@hizmet.ad</h6>
+                                @if (!string.IsNullOrWhiteSpace(hizmet.açıklama))
+                                {
+                                    <p class="small text-muted mb-2">@hizmet.açıklama</p>
+                                }
+                                <div class="small">
+                                    <i class="bi bi-hourglass-split"></i> @hizmet.süre_dakika dk
+                                    <span class="ms-2"><i class="bi bi-cash"></i> @Biçim.para(hizmet.ücret)</span>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<div class="kart">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+        <h5 class="mb-0"><i class="bi bi-person-badge"></i> Veterinerlerimiz</h5>
+        <a asp-controller="Veteriner" asp-action="Index" class="small">Tümünü gör</a>
+    </div>
+    <div class="row g-3">
+        @foreach (var veteriner in Model.veterinerler)
+        {
+            <div class="col-md-6 col-lg-4">
+                <div class="border rounded p-3 h-100 bg-white">
+                    <h6 class="mb-1">
+                        <a asp-controller="Veteriner" asp-action="Detay" asp-route-id="@veteriner.id" class="text-decoration-none">@veteriner.tam_ad</a>
+                    </h6>
+                    @foreach (var uzmanlık in veteriner.uzmanlıklar.OrderBy(u => u.ad))
+                    {
+                        <span class="badge text-bg-light border me-1">@uzmanlık.ad</span>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+</div>

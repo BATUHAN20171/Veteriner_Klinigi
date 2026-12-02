@@ -1,47 +1,125 @@
-﻿<!DOCTYPE html>
-<html lang="en">
+﻿@inject UserManager<Kullanıcı> kullanıcı_yöneticisi
+@{
+    var oturum_açık = User.Identity?.IsAuthenticated == true;
+    var admin_mi = User.IsInRole(Roller.admin);
+    var veteriner_mi = User.IsInRole(Roller.veteriner) && !admin_mi;
+    var üye_mi = oturum_açık && !admin_mi && !veteriner_mi;
+    var kullanıcı = oturum_açık ? await kullanıcı_yöneticisi.GetUserAsync(User) : null;
+}
+<!DOCTYPE html>
+<html lang="tr">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - Veteriner_Kliniği</title>
-    <script type="importmap"></script>
+    <title>@ViewData["Title"] - Mavi Pati</title>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/Veteriner_Kliniği.styles.css" asp-append-version="true" />
 </head>
 <body>
     <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">Veteriner_Kliniği</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
+        <nav class="navbar navbar-expand-lg navbar-dark bg-marka mb-4">
+            <div class="container">
+                <a class="navbar-brand fw-semibold" asp-controller="Anasayfa" asp-action="Index">
+                    <i class="bi bi-heart-pulse"></i> Mavi Pati
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#ana_menu" aria-controls="ana_menu" aria-expanded="false" aria-label="Menüyü aç">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
+                <div class="collapse navbar-collapse" id="ana_menu">
+                    <ul class="navbar-nav me-auto">
+                        @if (admin_mi)
+                        {
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Yönetim</a>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" asp-controller="Yönetim" asp-action="Index"><i class="bi bi-speedometer2"></i> Panel</a></li>
+                                    <li><hr class="dropdown-divider" /></li>
+                                    <li><a class="dropdown-item" asp-controller="Hizmet" asp-action="Index"><i class="bi bi-clipboard2-pulse"></i> Hizmetler</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Uzmanlık" asp-action="Index"><i class="bi bi-mortarboard"></i> Uzmanlıklar</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Veteriner" asp-action="Index"><i class="bi bi-person-badge"></i> Veterinerler</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Klinik" asp-action="Index"><i class="bi bi-building"></i> Klinik Bilgileri</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Kullanıcı" asp-action="Index"><i class="bi bi-people"></i> Kullanıcılar</a></li>
+                                </ul>
+                            </li>
+                            <li class="nav-item"><a class="nav-link" asp-controller="Randevu" asp-action="Index">Randevular</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-controller="Hayvan" asp-action="Index">Hayvanlar</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-controller="Aşı" asp-action="Index">Aşılar</a></li>
+                        }
+                        else if (veteriner_mi)
+                        {
+                            <li class="nav-item"><a class="nav-link" asp-controller="Randevu" asp-action="Index">Randevularım</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-controller="Hayvan" asp-action="Index">Hastalar</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-controller="Aşı" asp-action="Index">Aşı Kayıtları</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-controller="Veteriner" asp-action="Müsaitlik">Müsaitliğim</a></li>
+                        }
+                        else if (üye_mi)
+                        {
+                            <li class="nav-item"><a class="nav-link" asp-controller="Hayvan" asp-action="Index">Hayvanlarım</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-controller="Aşı" asp-action="Index">Aşı Takvimi</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-controller="Randevu" asp-action="Index">Randevularım</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-controller="Randevu" asp-action="Ekle">Randevu Al</a></li>
+                        }
+                        @if (!admin_mi)
+                        {
+                            <li class="nav-item"><a class="nav-link" asp-controller="Veteriner" asp-action="Index">Veterinerlerimiz</a></li>
+                        }
+                    </ul>
+                    <ul class="navbar-nav">
+                        @if (oturum_açık)
+                        {
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <i class="bi bi-person-circle"></i> @(kullanıcı?.tam_ad ?? User.Identity?.Name)
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-end">
+                                    <li><a class="dropdown-item" asp-controller="Hesap" asp-action="Profil"><i class="bi bi-person"></i> Profilim</a></li>
+                                    <li><hr class="dropdown-divider" /></li>
+                                    <li>
+                                        <form asp-controller="Hesap" asp-action="Çıkış" method="post">
+                                            <button type="submit" class="dropdown-item"><i class="bi bi-box-arrow-right"></i> Çıkış</button>
+                                        </form>
+                                    </li>
+                                </ul>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item"><a class="nav-link" asp-controller="Hesap" asp-action="Giriş">Giriş Yap</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-controller="Hesap" asp-action="Kayıt">Kayıt Ol</a></li>
+                        }
                     </ul>
                 </div>
             </div>
         </nav>
     </header>
+
     <div class="container">
-        <main role="main" class="pb-3">
+        <main class="pb-4">
+            @if (TempData["başarı"] is string başarı_mesajı)
+            {
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    <i class="bi bi-check-circle"></i> @başarı_mesajı
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+                </div>
+            }
+            @if (TempData["hata"] is string hata_mesajı)
+            {
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <i class="bi bi-exclamation-triangle"></i> @hata_mesajı
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+                </div>
+            }
             @RenderBody()
         </main>
     </div>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - Veteriner_Kliniği - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+    <footer class="border-top py-3 mt-4 text-muted bg-white">
+        <div class="container small">
+            © 2026 Mavi Pati Veteriner Kliniği
         </div>
     </footer>
+
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
