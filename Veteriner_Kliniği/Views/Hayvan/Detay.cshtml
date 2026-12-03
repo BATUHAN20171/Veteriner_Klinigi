@@ -1,0 +1,207 @@
+@model Hayvan_Detay_Modeli
+@{
+    var hayvan = Model.hayvan;
+    ViewData["Title"] = hayvan.ad;
+    var veteriner_mi = User.IsInRole(Roller.veteriner) && !User.IsInRole(Roller.admin);
+    var personel_mi = User.IsInRole(Roller.admin) || User.IsInRole(Roller.veteriner);
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <h1 class="h3 mb-0 text-marka"><i class="bi bi-heart"></i> @hayvan.ad</h1>
+    <div class="d-flex flex-wrap gap-2">
+        <a asp-controller="Aşı" asp-action="Ekle" asp-route-hayvan_id="@hayvan.id" class="btn btn-outline-secondary"><i class="bi bi-shield-plus"></i> Aşı Ekle</a>
+        @if (!veteriner_mi)
+        {
+            <a asp-controller="Randevu" asp-action="Ekle" asp-route-hayvan_id="@hayvan.id" class="btn btn-marka"><i class="bi bi-calendar-plus"></i> Randevu Al</a>
+            <a asp-action="Düzenle" asp-route-id="@hayvan.id" class="btn btn-outline-primary"><i class="bi bi-pencil"></i> Düzenle</a>
+            <form asp-action="Sil" asp-route-id="@hayvan.id" method="post" class="silme-formu" data-mesaj="@(hayvan.ad + " adlı hayvanın kaydı, aşı ve randevu geçmişiyle birlikte silinecek. Emin misiniz?")">
+                <button type="submit" class="btn btn-outline-danger"><i class="bi bi-trash"></i> Sil</button>
+            </form>
+        }
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-4">
+        <div class="kart">
+            @if (!string.IsNullOrEmpty(hayvan.fotoğraf_yolu))
+            {
+                <img src="@hayvan.fotoğraf_yolu" alt="@hayvan.ad" class="hayvan-foto-buyuk mb-3" />
+            }
+            else
+            {
+                <div class="foto-yok mb-3"><i class="bi bi-camera"></i></div>
+            }
+            <table class="table table-sm mb-0">
+                <tbody>
+                    <tr>
+                        <th>Tür</th>
+                        <td>@hayvan.tür</td>
+                    </tr>
+                    <tr>
+                        <th>Irk</th>
+                        <td>@(string.IsNullOrEmpty(hayvan.ırk) ? "-" : hayvan.ırk)</td>
+                    </tr>
+                    <tr>
+                        <th>Cinsiyet</th>
+                        <td>@(string.IsNullOrEmpty(hayvan.cinsiyet) ? "-" : hayvan.cinsiyet)</td>
+                    </tr>
+                    <tr>
+                        <th>Doğum Tarihi</th>
+                        <td>@Biçim.tarih(hayvan.doğum_tarihi) <span class="text-muted small">(@Biçim.yaş(hayvan.doğum_tarihi))</span></td>
+                    </tr>
+                    <tr>
+                        <th>Kilo</th>
+                        <td>@Biçim.kilo(hayvan.kilo)</td>
+                    </tr>
+                    @if (personel_mi)
+                    {
+                        <tr>
+                            <th>Sahibi</th>
+                            <td>
+                                @hayvan.sahip?.tam_ad
+                                @if (!string.IsNullOrEmpty(hayvan.sahip?.PhoneNumber))
+                                {
+                                    <div class="small text-muted"><i class="bi bi-telephone"></i> @hayvan.sahip.PhoneNumber</div>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="col-lg-8">
+        <div class="kart">
+            <h5 class="mb-3"><i class="bi bi-shield-check"></i> Yaklaşan Aşılar</h5>
+            @if (Model.takvim == null || Model.takvim.yaklaşan.Count == 0)
+            {
+                <p class="text-muted mb-0">Planlanmış bir sonraki doz yok.</p>
+            }
+            else
+            {
+                <ul class="list-group list-group-flush">
+                    @foreach (var satır in Model.takvim.yaklaşan)
+                    {
+                        <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+                            <div>
+                                <strong>@satır.kayıt.aşı_adı</strong>
+                                <div class="small text-muted">
+                                    @Biçim.tarih(satır.kayıt.sonraki_doz_tarihi)
+                                    @if (satır.kalan_gün < 0)
+                                    {
+                                        <span>(@(-satır.kalan_gün) gün geçti)</span>
+                                    }
+                                    else if (satır.kalan_gün == 0)
+                                    {
+                                        <span>(bugün)</span>
+                                    }
+                                    else if (satır.kalan_gün > 0)
+                                    {
+                                        <span>(@satır.kalan_gün gün kaldı)</span>
+                                    }
+                                </div>
+                            </div>
+                            <span class="badge text-bg-@(Biçim.aşı_rengi(satır.durum))">@satır.durum</span>
+                        </li>
+                    }
+                </ul>
+            }
+        </div>
+
+        <div class="kart">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <h5 class="mb-0"><i class="bi bi-journal-medical"></i> Aşı Geçmişi</h5>
+                <a asp-controller="Aşı" asp-action="Ekle" asp-route-hayvan_id="@hayvan.id" class="small">Aşı ekle</a>
+            </div>
+            @if (Model.takvim == null || Model.takvim.geçmiş.Count == 0)
+            {
+                <p class="text-muted mb-0">Henüz aşı kaydı yok.</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Aşı</th>
+                                <th>Yapıldığı Tarih</th>
+                                <th>Sonraki Doz</th>
+                                <th>Durum</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var satır in Model.takvim.geçmiş)
+                            {
+                                <tr>
+                                    <td>
+                                        @satır.kayıt.aşı_adı
+                                        @if (!string.IsNullOrEmpty(satır.kayıt.açıklama))
+                                        {
+                                            <div class="small text-muted">@satır.kayıt.açıklama</div>
+                                        }
+                                    </td>
+                                    <td>@Biçim.tarih(satır.kayıt.yapıldığı_tarih)</td>
+                                    <td>@Biçim.tarih(satır.kayıt.sonraki_doz_tarihi)</td>
+                                    <td><span class="badge text-bg-@(Biçim.aşı_rengi(satır.durum))">@satır.durum</span></td>
+                                    <td class="text-end text-nowrap">
+                                        <a asp-controller="Aşı" asp-action="Düzenle" asp-route-id="@satır.kayıt.id" class="btn btn-outline-secondary btn-sm" title="Düzenle"><i class="bi bi-pencil"></i></a>
+                                        <form asp-controller="Aşı" asp-action="Sil" asp-route-id="@satır.kayıt.id" method="post" class="silme-formu d-inline" data-mesaj="@(satır.kayıt.aşı_adı + " aşı kaydı silinecek. Emin misiniz?")">
+                                            <input type="hidden" name="hayvan_id" value="@hayvan.id" />
+                                            <button type="submit" class="btn btn-outline-danger btn-sm" title="Sil"><i class="bi bi-trash"></i></button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+
+        <div class="kart">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <h5 class="mb-0"><i class="bi bi-calendar-event"></i> Randevular</h5>
+                @if (!veteriner_mi)
+                {
+                    <a asp-controller="Randevu" asp-action="Ekle" asp-route-hayvan_id="@hayvan.id" class="small">Randevu al</a>
+                }
+            </div>
+            @if (Model.randevular.Count == 0)
+            {
+                <p class="text-muted mb-0">Bu hayvan için randevu bulunmuyor.</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Tarih</th>
+                                <th>Hizmet</th>
+                                <th>Veteriner</th>
+                                <th>Durum</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var randevu in Model.randevular.OrderByDescending(r => r.başlangıç))
+                            {
+                                <tr>
+                                    <td>@Biçim.tarih_saat(randevu.başlangıç)</td>
+                                    <td>@randevu.hizmet?.ad</td>
+                                    <td>@randevu.veteriner?.tam_ad</td>
+                                    <td><partial name="_Durum_Rozeti" model="randevu.durum" /></td>
+                                    <td class="text-end"><a asp-controller="Randevu" asp-action="Detay" asp-route-id="@randevu.id" class="small">Detay</a></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<a asp-action="Index" class="btn btn-link px-0"><i class="bi bi-arrow-left"></i> Listeye dön</a>

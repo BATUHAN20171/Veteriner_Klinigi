@@ -1,0 +1,88 @@
+@model Hayvan_Formu
+@{
+    var bugün = DateTime.Today.ToString("yyyy-MM-dd");
+    var fotoğraf_var_mı = !string.IsNullOrEmpty(Model.fotoğraf_yolu);
+}
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+
+@if (ViewBag.sahipler != null)
+{
+    <div class="mb-3">
+        <label asp-for="sahip_id" class="form-label"></label>
+        <select asp-for="sahip_id" asp-items="ViewBag.sahipler" class="form-select">
+            <option value="">Sahibini seçiniz</option>
+        </select>
+        <span asp-validation-for="sahip_id" class="text-danger small"></span>
+    </div>
+}
+
+<div class="row">
+    <div class="col-sm-6 mb-3">
+        <label asp-for="ad" class="form-label"></label>
+        <input asp-for="ad" class="form-control" />
+        <span asp-validation-for="ad" class="text-danger small"></span>
+    </div>
+    <div class="col-sm-6 mb-3">
+        <label asp-for="tür" class="form-label"></label>
+        <input asp-for="tür" class="form-control" list="tur_listesi" placeholder="Kedi, Köpek..." />
+        <datalist id="tur_listesi">
+            <option value="Kedi"></option>
+            <option value="Köpek"></option>
+            <option value="Kuş"></option>
+            <option value="Tavşan"></option>
+            <option value="Hamster"></option>
+            <option value="Balık"></option>
+        </datalist>
+        <span asp-validation-for="tür" class="text-danger small"></span>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-sm-6 mb-3">
+        <label asp-for="ırk" class="form-label"></label>
+        <input asp-for="ırk" class="form-control" />
+        <span asp-validation-for="ırk" class="text-danger small"></span>
+    </div>
+    <div class="col-sm-6 mb-3">
+        <label asp-for="cinsiyet" class="form-label"></label>
+        <select asp-for="cinsiyet" class="form-select">
+            <option value="">Belirtilmedi</option>
+            <option value="Dişi">Dişi</option>
+            <option value="Erkek">Erkek</option>
+        </select>
+        <span asp-validation-for="cinsiyet" class="text-danger small"></span>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-sm-6 mb-3">
+        <label asp-for="doğum_tarihi" class="form-label"></label>
+        <input asp-for="doğum_tarihi" class="form-control" max="@bugün" />
+        <span asp-validation-for="doğum_tarihi" class="text-danger small"></span>
+    </div>
+    <div class="col-sm-6 mb-3">
+        <label asp-for="kilo" class="form-label"></label>
+        <input asp-for="kilo" class="form-control" step="0.01" min="0.01" max="500" />
+        <span asp-validation-for="kilo" class="text-danger small"></span>
+    </div>
+</div>
+
+<div class="row align-items-start">
+    <div class="col-sm-6 mb-3">
+        <label asp-for="fotoğraf" class="form-label"></label>
+        <input asp-for="fotoğraf" id="fotograf_secimi" type="file" class="form-control" accept=".jpg,.jpeg,.png,.webp" />
+        <div class="form-text">jpg, png ya da webp; en fazla 2 MB.</div>
+        <span asp-validation-for="fotoğraf" class="text-danger small"></span>
+        @if (fotoğraf_var_mı)
+        {
+            <div class="form-check mt-2">
+                <input type="checkbox" id="fotografi_kaldir" name="fotoğrafı_kaldır" value="true" class="form-check-input" checked="@Model.fotoğrafı_kaldır" />
+                <label for="fotografi_kaldir" class="form-check-label">@Html.DisplayNameFor(m => m.fotoğrafı_kaldır)</label>
+            </div>
+        }
+    </div>
+    <div class="col-sm-6 mb-3">
+        <img id="fotograf_onizleme" src="@Model.fotoğraf_yolu" alt="Fotoğraf önizlemesi" class="hayvan-foto @(fotoğraf_var_mı ? "" : "d-none")" />
+    </div>
+</div>

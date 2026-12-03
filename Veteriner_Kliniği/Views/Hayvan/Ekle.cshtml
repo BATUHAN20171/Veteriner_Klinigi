@@ -1,0 +1,23 @@
+@model Hayvan_Formu
+@{
+    ViewData["Title"] = "Yeni Hayvan";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="kart">
+            <h1 class="h4 mb-3 text-marka"><i class="bi bi-plus-circle"></i> Yeni Hayvan</h1>
+            <form asp-controller="Hayvan" asp-action="Ekle" method="post" enctype="multipart/form-data">
+                <partial name="_Hayvan_Formu" model="Model" />
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-marka"><i class="bi bi-save"></i> Kaydet</button>
+                    <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_Doğrulama_Scriptleri" />
+}
