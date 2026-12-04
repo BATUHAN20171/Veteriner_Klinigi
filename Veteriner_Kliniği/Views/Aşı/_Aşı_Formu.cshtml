@@ -1,0 +1,49 @@
+@model Aşı_Kaydı
+@{
+    var bugün = DateTime.Today.ToString("yyyy-MM-dd");
+}
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+
+<div class="mb-3">
+    <label asp-for="evcil_hayvan_id" class="form-label"></label>
+    <select asp-for="evcil_hayvan_id" asp-items="ViewBag.hayvanlar" class="form-select">
+        <option value="">Hayvan seçiniz</option>
+    </select>
+    <span asp-validation-for="evcil_hayvan_id" class="text-danger small"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="aşı_adı" class="form-label"></label>
+    <input asp-for="aşı_adı" class="form-control" list="asi_listesi" placeholder="Karma, Kuduz..." />
+    <datalist id="asi_listesi">
+        <option value="Karma"></option>
+        <option value="Kuduz"></option>
+        <option value="Lösemi"></option>
+        <option value="İç Parazit"></option>
+        <option value="Dış Parazit"></option>
+        <option value="Bronşin"></option>
+        <option value="Leptospiroz"></option>
+    </datalist>
+    <span asp-validation-for="aşı_adı" class="text-danger small"></span>
+</div>
+
+<div class="row">
+    <div class="col-sm-6 mb-3">
+        <label asp-for="yapıldığı_tarih" class="form-label"></label>
+        <input asp-for="yapıldığı_tarih" class="form-control" max="@bugün" />
+        <span asp-validation-for="yapıldığı_tarih" class="text-danger small"></span>
+    </div>
+    <div class="col-sm-6 mb-3">
+        <label asp-for="sonraki_doz_tarihi" class="form-label"></label>
+        <input asp-for="sonraki_doz_tarihi" class="form-control" />
+        <div class="form-text">Tek dozluk aşılarda boş bırakınız.</div>
+        <span asp-validation-for="sonraki_doz_tarihi" class="text-danger small"></span>
+    </div>
+</div>
+
+<div class="mb-3">
+    <label asp-for="açıklama" class="form-label"></label>
+    <textarea asp-for="açıklama" class="form-control" rows="3"></textarea>
+    <span asp-validation-for="açıklama" class="text-danger small"></span>
+</div>

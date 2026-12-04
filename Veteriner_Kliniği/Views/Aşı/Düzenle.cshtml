@@ -1,0 +1,30 @@
+@model Aşı_Kaydı
+@{
+    ViewData["Title"] = "Aşı Kaydını Düzenle";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="kart">
+            <h1 class="h4 mb-3 text-marka"><i class="bi bi-pencil-square"></i> Aşı Kaydını Düzenle</h1>
+            <form asp-controller="Aşı" asp-action="Düzenle" asp-route-id="@Model.id" method="post">
+                <partial name="_Aşı_Formu" model="Model" />
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-marka"><i class="bi bi-save"></i> Kaydet</button>
+                    @if (Model.evcil_hayvan_id > 0)
+                    {
+                        <a asp-controller="Hayvan" asp-action="Detay" asp-route-id="@Model.evcil_hayvan_id" class="btn btn-outline-secondary">Vazgeç</a>
+                    }
+                    else
+                    {
+                        <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+                    }
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_Doğrulama_Scriptleri" />
+}

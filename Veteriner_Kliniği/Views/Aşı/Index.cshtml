@@ -1,0 +1,117 @@
+@model List<Aşı_Satırı>
+@using Microsoft.AspNetCore.Mvc.Rendering
+@{
+    var veteriner_mi = User.IsInRole(Roller.veteriner) && !User.IsInRole(Roller.admin);
+    var personel_mi = User.IsInRole(Roller.admin) || User.IsInRole(Roller.veteriner);
+    var başlık = User.IsInRole(Roller.admin) ? "Aşılar" : (veteriner_mi ? "Aşı Kayıtları" : "Aşı Takvimi");
+    ViewData["Title"] = başlık;
+    var yaklaşanlar = (List<Aşı_Satırı>)ViewBag.yaklaşanlar;
+    var hayvanlar = (List<SelectListItem>)ViewBag.hayvanlar;
+    var seçili_hayvan = ViewBag.hayvan_id as int?;
+    var aranan = ViewBag.ara as string;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0 text-marka"><i class="bi bi-shield-check"></i> @başlık</h1>
+    <a asp-action="Ekle" asp-route-hayvan_id="@seçili_hayvan" class="btn btn-marka"><i class="bi bi-plus-lg"></i> Aşı Kaydı Ekle</a>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <form asp-action="Index" method="get" class="kart py-3">
+            <div class="row g-2 align-items-end">
+                <div class="col-md-5">
+                    <label for="hayvan_filtresi" class="form-label small mb-1">Hayvan</label>
+                    <select id="hayvan_filtresi" name="hayvan_id" class="form-select">
+                        <option value="">Tüm hayvanlar</option>
+                        @foreach (var seçenek in hayvanlar)
+                        {
+                            <option value="@seçenek.Value" selected="@seçenek.Selected">@seçenek.Text</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label for="arama_kutusu" class="form-label small mb-1">Ara</label>
+                    <input id="arama_kutusu" name="ara" class="form-control" value="@aranan" placeholder="Aşı ya da hayvan adı" />
+                </div>
+                <div class="col-md-3 d-flex gap-2">
+                    <button type="submit" class="btn btn-marka flex-fill"><i class="bi bi-search"></i> Filtrele</button>
+                    <a asp-action="Index" class="btn btn-outline-secondary">Temizle</a>
+                </div>
+            </div>
+        </form>
+
+        <div class="kart">
+            @if (Model.Count == 0)
+            {
+                <p class="text-muted mb-0">Gösterilecek aşı kaydı bulunamadı.</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Hayvan</th>
+                                <th>Aşı</th>
+                                <th>Yapıldığı Tarih</th>
+                                <th>Sonraki Doz</th>
+                                <th>Durum</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var satır in Model)
+                            {
+                                var hayvan = satır.kayıt.evcil_hayvan;
+                                <tr>
+                                    <td>
+                                        <a asp-controller="Hayvan" asp-action="Detay" asp-route-id="@satır.kayıt.evcil_hayvan_id">@hayvan?.ad</a>
+                                        @if (personel_mi)
+                                        {
+                                            <div class="small text-muted">@hayvan?.sahip?.tam_ad</div>
+                                        }
+                                    </td>
+                                    <td>@satır.kayıt.aşı_adı</td>
+                                    <td>@Biçim.tarih(satır.kayıt.yapıldığı_tarih)</td>
+                                    <td>@Biçim.tarih(satır.kayıt.sonraki_doz_tarihi)</td>
+                                    <td><span class="badge text-bg-@(Biçim.aşı_rengi(satır.durum))">@satır.durum</span></td>
+                                    <td class="text-end text-nowrap">
+                                        <a asp-action="Düzenle" asp-route-id="@satır.kayıt.id" class="btn btn-outline-secondary btn-sm" title="Düzenle"><i class="bi bi-pencil"></i></a>
+                                        <form asp-action="Sil" asp-route-id="@satır.kayıt.id" method="post" class="silme-formu d-inline" data-mesaj="@(satır.kayıt.aşı_adı + " aşı kaydı silinecek. Emin misiniz?")">
+                                            <button type="submit" class="btn btn-outline-danger btn-sm" title="Sil"><i class="bi bi-trash"></i></button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="kart">
+            <h5 class="mb-3"><i class="bi bi-alarm"></i> Yaklaşan Aşılar</h5>
+            @if (yaklaşanlar.Count == 0)
+            {
+                <p class="text-muted mb-0">Önümüzdeki @Aşı_Servisi.yakın_gün gün içinde yapılacak aşı yok.</p>
+            }
+            else
+            {
+                <ul class="list-group list-group-flush">
+                    @foreach (var satır in yaklaşanlar)
+                    {
+                        <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+                            <div>
+                                <strong>@satır.kayıt.evcil_hayvan?.ad</strong> - @satır.kayıt.aşı_adı
+                                <div class="small text-muted">@Biçim.tarih(satır.kayıt.sonraki_doz_tarihi)</div>
+                            </div>
+                            <span class="badge text-bg-@(Biçim.aşı_rengi(satır.durum))">@satır.durum</span>
+                        </li>
+                    }
+                </ul>
+            }
+        </div>
+    </div>
+</div>
