@@ -1,0 +1,22 @@
+@model Randevu_Formu
+@{
+    ViewData["Title"] = "Randevuyu Düzenle";
+}
+
+<h1 class="h3 mb-3 text-marka"><i class="bi bi-pencil-square"></i> Randevuyu Düzenle</h1>
+
+<div class="alert alert-info py-2">
+    Randevuyu değiştirdiğinizde veteriner onayı yeniden beklenir.
+</div>
+
+<div class="kart">
+    <form asp-action="Düzenle" asp-route-id="@Model.id" method="post">
+        <partial name="_Randevu_Formu" model="Model" />
+        <button type="submit" class="btn btn-marka"><i class="bi bi-save"></i> Kaydet</button>
+        <a asp-action="Detay" asp-route-id="@Model.id" class="btn btn-outline-secondary">Vazgeç</a>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_Doğrulama_Scriptleri" />
+}

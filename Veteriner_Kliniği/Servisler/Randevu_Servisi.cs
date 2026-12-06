@@ -98,6 +98,7 @@ public class Randevu_Servisi
         return await _context.veterinerler
             .Include(v => v.uzmanlıklar)
             .Include(v => v.müsaitlikler)
+            .AsSplitQuery()
             .Where(v => v.hizmetler.Any(h => h.id == hizmet_id))
             .OrderBy(v => v.ad).ThenBy(v => v.soyad)
             .ToListAsync();
@@ -114,6 +115,7 @@ public class Randevu_Servisi
         var veteriner = await _context.veterinerler
             .Include(v => v.hizmetler)
             .Include(v => v.müsaitlikler)
+            .AsSplitQuery()
             .FirstOrDefaultAsync(v => v.id == veteriner_id);
         if (veteriner == null)
         {
@@ -192,6 +194,11 @@ public class Randevu_Servisi
 
     public async Task<List<Veteriner_Saatleri>> uygun_saatler(int hizmet_id, DateTime tarih, int? veteriner_id = null)
     {
+        return await uygun_saatler(hizmet_id, tarih, veteriner_id, null);
+    }
+
+    public async Task<List<Veteriner_Saatleri>> uygun_saatler(int hizmet_id, DateTime tarih, int? veteriner_id, int? hariç_tutulan)
+    {
         var sonuç = new List<Veteriner_Saatleri>();
 
         var hizmet = await _context.hizmetler.FirstOrDefaultAsync(h => h.id == hizmet_id && h.aktif_mi);
@@ -216,9 +223,10 @@ public class Randevu_Servisi
         var gün_başı = tarih.Date;
         var gün_sonu = gün_başı.AddDays(1);
         var veteriner_idleri = veterinerler.Select(v => v.id).ToList();
+        var hariç_id = hariç_tutulan ?? 0;
 
         var o_günkü_randevular = await _context.randevular
-            .Where(r => veteriner_idleri.Contains(r.veteriner_id)
+            .Where(r => veteriner_idleri.Contains(r.veteriner_id) && r.id != hariç_id
                 && (r.durum == Randevu_Durumu.Bekliyor || r.durum == Randevu_Durumu.Onaylandı)
                 && r.başlangıç < gün_sonu && r.bitiş > gün_başı)
             .ToListAsync();

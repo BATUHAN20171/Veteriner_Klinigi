@@ -1,0 +1,18 @@
+@model Randevu_Formu
+@{
+    ViewData["Title"] = "Randevu Al";
+}
+
+<h1 class="h3 mb-3 text-marka"><i class="bi bi-calendar-plus"></i> Randevu Al</h1>
+
+<div class="kart">
+    <form asp-action="Ekle" method="post">
+        <partial name="_Randevu_Formu" model="Model" />
+        <button type="submit" class="btn btn-marka"><i class="bi bi-send"></i> Randevu Talebi Gönder</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_Doğrulama_Scriptleri" />
+}

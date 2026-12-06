@@ -1,0 +1,53 @@
+@model Randevu_Formu
+@{
+    var hayvanlar = (List<SelectListItem>)ViewBag.hayvanlar;
+}
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="evcil_hayvan_id" class="form-label"></label>
+        <select asp-for="evcil_hayvan_id" class="form-select" asp-items="hayvanlar">
+            <option value="">Hayvan seçiniz</option>
+        </select>
+        <span asp-validation-for="evcil_hayvan_id" class="text-danger small"></span>
+        @if (hayvanlar.Count == 0)
+        {
+            <div class="form-text">Kayıtlı hayvanınız yok. Önce <a asp-controller="Hayvan" asp-action="Ekle">hayvan ekleyiniz</a>.</div>
+        }
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="hizmet_id" class="form-label"></label>
+        <select asp-for="hizmet_id" id="hizmet_secimi" class="form-select" asp-items="ViewBag.hizmetler">
+            <option value="">Hizmet seçiniz</option>
+        </select>
+        <span asp-validation-for="hizmet_id" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="veteriner_id" class="form-label"></label>
+        <select asp-for="veteriner_id" id="veteriner_secimi" class="form-select" asp-items="ViewBag.veterinerler">
+            <option value="">Veteriner seçiniz</option>
+        </select>
+        <span asp-validation-for="veteriner_id" class="text-danger small"></span>
+    </div>
+    <div class="col-md-3 mb-3">
+        <label asp-for="tarih" class="form-label"></label>
+        <input asp-for="tarih" id="tarih_secimi" class="form-control" min="@DateTime.Today.ToString("yyyy-MM-dd")" />
+        <span asp-validation-for="tarih" class="text-danger small"></span>
+    </div>
+    <div class="col-md-3 mb-3">
+        <label asp-for="saat" class="form-label"></label>
+        <input asp-for="saat" id="saat_kutusu" type="time" class="form-control" />
+        <span asp-validation-for="saat" class="text-danger small"></span>
+    </div>
+</div>
+<div class="mb-3">
+    <label class="form-label">Uygun Saatler</label>
+    <div id="saat_listesi" class="d-flex flex-wrap gap-2" data-randevu="@Model.id"></div>
+    <div class="form-text">Listeden bir saate tıkladığınızda saat ve veteriner kendiliğinden seçilir.</div>
+</div>
+<div class="mb-3">
+    <label asp-for="sahip_notu" class="form-label"></label>
+    <textarea asp-for="sahip_notu" class="form-control" rows="3" placeholder="Hayvanınızın şikâyetini kısaca yazabilirsiniz."></textarea>
+    <span asp-validation-for="sahip_notu" class="text-danger small"></span>
+</div>

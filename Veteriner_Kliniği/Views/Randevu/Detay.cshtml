@@ -1,0 +1,168 @@
+@model Randevu
+@{
+    ViewData["Title"] = "Randevu Detayı";
+    var admin_mi = User.IsInRole(Roller.admin);
+    var personel_mi = admin_mi || User.IsInRole(Roller.veteriner);
+    var veteriner_mi = User.IsInRole(Roller.veteriner) && !admin_mi;
+    var şimdi = DateTime.Now;
+    var ileri_tarihli = Model.başlangıç > şimdi;
+    var açık_mı = Model.durum == Randevu_Durumu.Bekliyor || Model.durum == Randevu_Durumu.Onaylandı;
+    var onaylanabilir = personel_mi && Model.durum == Randevu_Durumu.Bekliyor && ileri_tarihli;
+    var reddedilebilir = personel_mi && açık_mı;
+    var değiştirilebilir = !veteriner_mi && açık_mı && ileri_tarihli;
+    var muayene_açılır = personel_mi && ((Model.durum == Randevu_Durumu.Onaylandı && !ileri_tarihli) || (Model.durum == Randevu_Durumu.Tamamlandı && Model.muayene_notu != null));
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0 text-marka"><i class="bi bi-calendar-event"></i> Randevu Detayı</h1>
+    <a asp-action="Index" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Randevulara Dön</a>
+</div>
+
+<div class="row">
+    <div class="col-lg-7">
+        <div class="kart">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="mb-0">@Model.hizmet?.ad</h5>
+                <partial name="_Durum_Rozeti" model="Model.durum" />
+            </div>
+            <table class="table table-sm mb-0">
+                <tbody>
+                    <tr>
+                        <th class="w-25">Tarih</th>
+                        <td>@Biçim.tarih(Model.başlangıç), @Biçim.gün_adı(Model.başlangıç)</td>
+                    </tr>
+                    <tr>
+                        <th>Saat</th>
+                        <td>@Biçim.saat(Model.başlangıç) - @Biçim.saat(Model.bitiş) (@Model.süre_dakika dk)</td>
+                    </tr>
+                    <tr>
+                        <th>Evcil Hayvan</th>
+                        <td>
+                            <a asp-controller="Hayvan" asp-action="Detay" asp-route-id="@Model.evcil_hayvan_id">@Model.evcil_hayvan?.ad</a>
+                            <span class="text-muted">(@Model.evcil_hayvan?.tür)</span>
+                        </td>
+                    </tr>
+                    @if (personel_mi)
+                    {
+                        <tr>
+                            <th>Hayvan Sahibi</th>
+                            <td>
+                                @Model.evcil_hayvan?.sahip?.tam_ad
+                                @if (!string.IsNullOrEmpty(Model.evcil_hayvan?.sahip?.PhoneNumber))
+                                {
+                                    <span class="text-muted">- @Model.evcil_hayvan.sahip.PhoneNumber</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                    <tr>
+                        <th>Veteriner</th>
+                        <td><a asp-controller="Veteriner" asp-action="Detay" asp-route-id="@Model.veteriner_id">@Model.veteriner?.tam_ad</a></td>
+                    </tr>
+                    <tr>
+                        <th>Ücret</th>
+                        <td>@Biçim.para(Model.ücret)</td>
+                    </tr>
+                    <tr>
+                        <th>Sahibin Notu</th>
+                        <td>@(string.IsNullOrWhiteSpace(Model.sahip_notu) ? "-" : Model.sahip_notu)</td>
+                    </tr>
+                    @if (!string.IsNullOrWhiteSpace(Model.red_nedeni))
+                    {
+                        <tr>
+                            <th>Red Nedeni</th>
+                            <td class="text-danger">@Model.red_nedeni</td>
+                        </tr>
+                    }
+                    <tr>
+                        <th>Talep Tarihi</th>
+                        <td>@Biçim.tarih_saat(Model.oluşturma_tarihi)</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        @if (Model.muayene_notu != null)
+        {
+            <div class="kart">
+                <h5 class="mb-3"><i class="bi bi-clipboard2-pulse"></i> Muayene Notu</h5>
+                <table class="table table-sm mb-0">
+                    <tbody>
+                        <tr>
+                            <th class="w-25">Tanı</th>
+                            <td>@Model.muayene_notu.tanı</td>
+                        </tr>
+                        <tr>
+                            <th>Tedavi</th>
+                            <td>@(string.IsNullOrWhiteSpace(Model.muayene_notu.tedavi) ? "-" : Model.muayene_notu.tedavi)</td>
+                        </tr>
+                        <tr>
+                            <th>Açıklama</th>
+                            <td>@(string.IsNullOrWhiteSpace(Model.muayene_notu.açıklama) ? "-" : Model.muayene_notu.açıklama)</td>
+                        </tr>
+                        <tr>
+                            <th>Ölçülen Kilo</th>
+                            <td>@(Model.muayene_notu.ölçülen_kilo.HasValue ? Biçim.kilo(Model.muayene_notu.ölçülen_kilo.Value) : "-")</td>
+                        </tr>
+                        <tr>
+                            <th>Not Tarihi</th>
+                            <td>@Biçim.tarih_saat(Model.muayene_notu.eklenme_tarihi)</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+
+    <div class="col-lg-5">
+        <div class="kart">
+            <h5 class="mb-3">İşlemler</h5>
+            <div class="d-flex flex-wrap gap-2">
+                @if (onaylanabilir)
+                {
+                    <form asp-action="Onayla" asp-route-id="@Model.id" method="post">
+                        <button type="submit" class="btn btn-success"><i class="bi bi-check-lg"></i> Onayla</button>
+                    </form>
+                }
+                @if (reddedilebilir)
+                {
+                    <button type="button" class="btn btn-outline-danger" data-bs-toggle="collapse" data-bs-target="#red_formu"><i class="bi bi-x-lg"></i> Reddet</button>
+                }
+                @if (değiştirilebilir)
+                {
+                    <a asp-action="Düzenle" asp-route-id="@Model.id" class="btn btn-outline-primary"><i class="bi bi-pencil"></i> Düzenle</a>
+                    <form asp-action="İptal" asp-route-id="@Model.id" method="post" class="silme-formu" data-mesaj="Randevu iptal edilecek. Emin misiniz?">
+                        <button type="submit" class="btn btn-outline-warning"><i class="bi bi-calendar-x"></i> İptal Et</button>
+                    </form>
+                }
+                @if (muayene_açılır)
+                {
+                    <a asp-action="Muayene" asp-route-id="@Model.id" class="btn btn-marka"><i class="bi bi-clipboard2-pulse"></i> Muayene</a>
+                }
+                @if (admin_mi)
+                {
+                    <form asp-action="Sil" asp-route-id="@Model.id" method="post" class="silme-formu" data-mesaj="Randevu kalıcı olarak silinecek. Emin misiniz?">
+                        <button type="submit" class="btn btn-danger"><i class="bi bi-trash"></i> Sil</button>
+                    </form>
+                }
+            </div>
+            @if (!onaylanabilir && !reddedilebilir && !değiştirilebilir && !muayene_açılır && !admin_mi)
+            {
+                <p class="text-muted small mb-0">Bu randevu için yapılabilecek bir işlem yok.</p>
+            }
+
+            @if (reddedilebilir)
+            {
+                <div id="red_formu" class="collapse mt-3">
+                    <form asp-action="Reddet" asp-route-id="@Model.id" method="post">
+                        <div class="mb-2">
+                            <label for="red_nedeni" class="form-label">Red Nedeni</label>
+                            <textarea id="red_nedeni" name="red_nedeni" class="form-control" rows="3" maxlength="300" required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-danger btn-sm">Reddi Onayla</button>
+                    </form>
+                </div>
+            }
+        </div>
+    </div>
+</div>

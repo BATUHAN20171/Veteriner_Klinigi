@@ -1,0 +1,102 @@
+@model List<Randevu>
+@{
+    var personel_mi = User.IsInRole(Roller.admin) || User.IsInRole(Roller.veteriner);
+    var admin_mi = User.IsInRole(Roller.admin);
+    var veteriner_mi = User.IsInRole(Roller.veteriner) && !admin_mi;
+    ViewData["Title"] = admin_mi ? "Randevular" : "Randevularım";
+    var seçili_durum = ViewBag.durum as string;
+    var ilk_tarih = (DateTime?)ViewBag.ilk_tarih;
+    var son_tarih = (DateTime?)ViewBag.son_tarih;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0 text-marka"><i class="bi bi-calendar-check"></i> @ViewData["Title"]</h1>
+    @if (!veteriner_mi)
+    {
+        <a asp-action="Ekle" class="btn btn-marka"><i class="bi bi-calendar-plus"></i> Randevu Al</a>
+    }
+</div>
+
+<div class="kart">
+    <form asp-action="Index" method="get" class="row g-2 align-items-end">
+        <div class="col-sm-6 col-lg-2">
+            <label for="durum" class="form-label small">Durum</label>
+            <select id="durum" name="durum" class="form-select">
+                <option value="">Tümü</option>
+                @foreach (var değer in Enum.GetValues<Randevu_Durumu>())
+                {
+                    <option value="@değer" selected="@(seçili_durum == değer.ToString())">@değer</option>
+                }
+            </select>
+        </div>
+        <div class="col-sm-6 col-lg-2">
+            <label for="ilk_tarih" class="form-label small">İlk Tarih</label>
+            <input type="date" id="ilk_tarih" name="ilk_tarih" class="form-control" value="@(ilk_tarih?.ToString("yyyy-MM-dd"))" />
+        </div>
+        <div class="col-sm-6 col-lg-2">
+            <label for="son_tarih" class="form-label small">Son Tarih</label>
+            <input type="date" id="son_tarih" name="son_tarih" class="form-control" value="@(son_tarih?.ToString("yyyy-MM-dd"))" />
+        </div>
+        @if (admin_mi)
+        {
+            <div class="col-sm-6 col-lg-3">
+                <label for="veteriner_id" class="form-label small">Veteriner</label>
+                <select id="veteriner_id" name="veteriner_id" class="form-select" asp-items="ViewBag.veterinerler">
+                    <option value="">Tümü</option>
+                </select>
+            </div>
+        }
+        <div class="col-auto">
+            <button type="submit" class="btn btn-marka"><i class="bi bi-funnel"></i> Filtrele</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Temizle</a>
+        </div>
+    </form>
+</div>
+
+<div class="kart">
+    @if (Model.Count == 0)
+    {
+        <p class="text-muted mb-0">Aradığınız ölçütlere uygun randevu bulunamadı.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Tarih / Saat</th>
+                        <th>Hayvan</th>
+                        <th>Hizmet</th>
+                        <th>Veteriner</th>
+                        <th class="text-end">Ücret</th>
+                        <th>Durum</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var randevu in Model)
+                    {
+                        <tr>
+                            <td class="text-nowrap">@Biçim.tarih_saat(randevu.başlangıç)</td>
+                            <td>
+                                @randevu.evcil_hayvan?.ad
+                                @if (personel_mi)
+                                {
+                                    <div class="small text-muted">@randevu.evcil_hayvan?.sahip?.tam_ad</div>
+                                }
+                            </td>
+                            <td>@randevu.hizmet?.ad</td>
+                            <td>@randevu.veteriner?.tam_ad</td>
+                            <td class="text-end text-nowrap">@Biçim.para(randevu.ücret)</td>
+                            <td><partial name="_Durum_Rozeti" model="randevu.durum" /></td>
+                            <td class="text-end">
+                                <a asp-action="Detay" asp-route-id="@randevu.id" class="btn btn-sm btn-outline-secondary">Detay</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="small text-muted mt-2">Toplam @Model.Count randevu listeleniyor.</div>
+    }
+</div>

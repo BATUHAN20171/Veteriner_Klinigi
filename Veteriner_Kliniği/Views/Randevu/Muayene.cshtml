@@ -1,0 +1,107 @@
+@model Muayene_Notu
+@{
+    ViewData["Title"] = "Muayene Notu";
+    var randevu = (Randevu)ViewBag.randevu;
+    var kayıtlı_mı = randevu.durum == Randevu_Durumu.Tamamlandı && randevu.muayene_notu != null;
+    var form_açık_mı = !kayıtlı_mı || !ViewData.ModelState.IsValid;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0 text-marka"><i class="bi bi-clipboard2-pulse"></i> Muayene Notu</h1>
+    <a asp-action="Detay" asp-route-id="@randevu.id" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Randevuya Dön</a>
+</div>
+
+<div class="row">
+    <div class="col-lg-4">
+        <div class="kart">
+            <h5 class="mb-3">Randevu</h5>
+            <dl class="mb-0">
+                <dt>Hayvan</dt>
+                <dd>@randevu.evcil_hayvan?.ad (@randevu.evcil_hayvan?.tür)</dd>
+                <dt>Sahibi</dt>
+                <dd>@randevu.evcil_hayvan?.sahip?.tam_ad</dd>
+                <dt>Hizmet</dt>
+                <dd>@randevu.hizmet?.ad</dd>
+                <dt>Veteriner</dt>
+                <dd>@randevu.veteriner?.tam_ad</dd>
+                <dt>Tarih</dt>
+                <dd>@Biçim.tarih_saat(randevu.başlangıç)</dd>
+                <dt>Durum</dt>
+                <dd class="mb-0"><partial name="_Durum_Rozeti" model="randevu.durum" /></dd>
+            </dl>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        @if (kayıtlı_mı)
+        {
+            <div class="kart">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="mb-0">Kayıtlı Not</h5>
+                    <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="collapse" data-bs-target="#muayene_formu"><i class="bi bi-pencil"></i> Notu Düzenle</button>
+                </div>
+                <table class="table table-sm mb-0">
+                    <tbody>
+                        <tr>
+                            <th class="w-25">Tanı</th>
+                            <td>@randevu.muayene_notu!.tanı</td>
+                        </tr>
+                        <tr>
+                            <th>Tedavi</th>
+                            <td>@(string.IsNullOrWhiteSpace(randevu.muayene_notu.tedavi) ? "-" : randevu.muayene_notu.tedavi)</td>
+                        </tr>
+                        <tr>
+                            <th>Açıklama</th>
+                            <td>@(string.IsNullOrWhiteSpace(randevu.muayene_notu.açıklama) ? "-" : randevu.muayene_notu.açıklama)</td>
+                        </tr>
+                        <tr>
+                            <th>Ölçülen Kilo</th>
+                            <td>@(randevu.muayene_notu.ölçülen_kilo.HasValue ? Biçim.kilo(randevu.muayene_notu.ölçülen_kilo.Value) : "-")</td>
+                        </tr>
+                        <tr>
+                            <th>Not Tarihi</th>
+                            <td>@Biçim.tarih_saat(randevu.muayene_notu.eklenme_tarihi)</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        }
+
+        <div id="muayene_formu" class="kart @(form_açık_mı ? "" : "collapse")">
+            <h5 class="mb-3">@(kayıtlı_mı ? "Notu Güncelle" : "Yeni Muayene Notu")</h5>
+            <form asp-action="Muayene" asp-route-id="@randevu.id" method="post">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+                <div class="mb-3">
+                    <label asp-for="tanı" class="form-label"></label>
+                    <input asp-for="tanı" class="form-control" />
+                    <span asp-validation-for="tanı" class="text-danger small"></span>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="tedavi" class="form-label"></label>
+                    <textarea asp-for="tedavi" class="form-control" rows="3"></textarea>
+                    <span asp-validation-for="tedavi" class="text-danger small"></span>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="açıklama" class="form-label"></label>
+                    <textarea asp-for="açıklama" class="form-control" rows="3"></textarea>
+                    <span asp-validation-for="açıklama" class="text-danger small"></span>
+                </div>
+                <div class="mb-3 col-md-4">
+                    <label asp-for="ölçülen_kilo" class="form-label"></label>
+                    <input asp-for="ölçülen_kilo" class="form-control" type="number" step="0.01" />
+                    <span asp-validation-for="ölçülen_kilo" class="text-danger small"></span>
+                    <div class="form-text">Girilirse hayvanın kayıtlı kilosu da güncellenir.</div>
+                </div>
+                @if (!kayıtlı_mı)
+                {
+                    <p class="small text-muted">Not kaydedildiğinde randevu tamamlandı olarak işaretlenir.</p>
+                }
+                <button type="submit" class="btn btn-marka"><i class="bi bi-save"></i> Kaydet</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_Doğrulama_Scriptleri" />
+}
