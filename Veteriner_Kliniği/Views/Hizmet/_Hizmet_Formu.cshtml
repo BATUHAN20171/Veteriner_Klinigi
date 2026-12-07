@@ -1,0 +1,31 @@
+@model Hizmet
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+<div class="mb-3">
+    <label asp-for="ad" class="form-label"></label>
+    <input asp-for="ad" class="form-control" />
+    <span asp-validation-for="ad" class="text-danger small"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="açıklama" class="form-label"></label>
+    <textarea asp-for="açıklama" class="form-control" rows="3"></textarea>
+    <span asp-validation-for="açıklama" class="text-danger small"></span>
+</div>
+<div class="row">
+    <div class="col-sm-6 mb-3">
+        <label asp-for="süre_dakika" class="form-label"></label>
+        <input asp-for="süre_dakika" class="form-control" min="5" max="480" />
+        <span asp-validation-for="süre_dakika" class="text-danger small"></span>
+    </div>
+    <div class="col-sm-6 mb-3">
+        <label asp-for="ücret" class="form-label"></label>
+        <input asp-for="ücret" class="form-control" min="0" />
+        <span asp-validation-for="ücret" class="text-danger small"></span>
+    </div>
+</div>
+<div class="form-check mb-3">
+    <input type="checkbox" id="aktif_mi" name="aktif_mi" value="true" class="form-check-input" checked="@Model.aktif_mi" />
+    <input type="hidden" name="aktif_mi" value="false" />
+    <label for="aktif_mi" class="form-check-label">@Html.DisplayNameFor(m => m.aktif_mi)</label>
+    <div class="form-text">Pasif hizmetler randevu alırken listelenmez.</div>
+</div>

@@ -1,0 +1,81 @@
+@model List<Hizmet>
+@{
+    ViewData["Title"] = "Hizmetler";
+    var randevu_sayıları = (Dictionary<int, int>)ViewBag.randevu_sayıları;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0 text-marka"><i class="bi bi-clipboard2-pulse"></i> Hizmetler</h1>
+    <a asp-action="Ekle" class="btn btn-marka"><i class="bi bi-plus-lg"></i> Yeni Hizmet</a>
+</div>
+
+<div class="kart">
+    <form asp-action="Index" method="get" class="row g-2 mb-3">
+        <div class="col-sm-8 col-md-6">
+            <input type="text" name="ara" value="@ViewBag.ara" class="form-control" placeholder="Hizmet adına göre ara" />
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-outline-secondary"><i class="bi bi-search"></i> Ara</button>
+            @if (!string.IsNullOrWhiteSpace(ViewBag.ara as string))
+            {
+                <a asp-action="Index" class="btn btn-link">Temizle</a>
+            }
+        </div>
+    </form>
+
+    @if (Model.Count == 0)
+    {
+        <p class="text-muted mb-0">Kayıtlı hizmet bulunamadı.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Hizmet</th>
+                        <th>Süre</th>
+                        <th class="text-end">Ücret</th>
+                        <th class="text-center">Randevu</th>
+                        <th>Durum</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var hizmet in Model)
+                    {
+                        var sayı = randevu_sayıları.ContainsKey(hizmet.id) ? randevu_sayıları[hizmet.id] : 0;
+                        <tr>
+                            <td>
+                                <strong>@hizmet.ad</strong>
+                                @if (!string.IsNullOrWhiteSpace(hizmet.açıklama))
+                                {
+                                    <div class="small text-muted">@hizmet.açıklama</div>
+                                }
+                            </td>
+                            <td class="text-nowrap">@hizmet.süre_dakika dk</td>
+                            <td class="text-end text-nowrap">@Biçim.para(hizmet.ücret)</td>
+                            <td class="text-center">@sayı</td>
+                            <td>
+                                @if (hizmet.aktif_mi)
+                                {
+                                    <span class="badge text-bg-success">Aktif</span>
+                                }
+                                else
+                                {
+                                    <span class="badge text-bg-secondary">Pasif</span>
+                                }
+                            </td>
+                            <td class="text-end text-nowrap">
+                                <a asp-action="Düzenle" asp-route-id="@hizmet.id" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i> Düzenle</a>
+                                <form asp-action="Sil" asp-route-id="@hizmet.id" method="post" class="d-inline silme-formu" data-mesaj="@(hizmet.ad + " hizmeti silinecek. Emin misiniz?")">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i> Sil</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

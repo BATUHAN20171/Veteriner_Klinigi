@@ -1,0 +1,75 @@
+@model Uzmanlık
+@{
+    ViewData["Title"] = "Uzmanlık Alanları";
+    var uzmanlıklar = (List<Uzmanlık>)ViewBag.uzmanlıklar;
+}
+
+<h1 class="h3 mb-3 text-marka"><i class="bi bi-mortarboard"></i> Uzmanlık Alanları</h1>
+
+<div class="row">
+    <div class="col-lg-4">
+        <div class="kart">
+            <h5 class="mb-3">Yeni Uzmanlık</h5>
+            <form asp-action="Ekle" method="post">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+                <div class="mb-3">
+                    <label asp-for="ad" class="form-label"></label>
+                    <input asp-for="ad" class="form-control" />
+                    <span asp-validation-for="ad" class="text-danger small"></span>
+                </div>
+                <button type="submit" class="btn btn-marka"><i class="bi bi-plus-lg"></i> Ekle</button>
+            </form>
+        </div>
+    </div>
+    <div class="col-lg-8">
+        <div class="kart">
+            <h5 class="mb-3">Kayıtlı Uzmanlıklar</h5>
+            @if (uzmanlıklar.Count == 0)
+            {
+                <p class="text-muted mb-0">Henüz uzmanlık alanı eklenmemiş.</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Uzmanlık Alanı</th>
+                                <th>Veterinerler</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var uzmanlık in uzmanlıklar)
+                            {
+                                <tr>
+                                    <td><strong>@uzmanlık.ad</strong></td>
+                                    <td>
+                                        @if (uzmanlık.veterinerler.Count == 0)
+                                        {
+                                            <span class="text-muted small">Veteriner yok</span>
+                                        }
+                                        @foreach (var veteriner in uzmanlık.veterinerler.OrderBy(v => v.ad))
+                                        {
+                                            <span class="badge text-bg-light border me-1">@veteriner.tam_ad</span>
+                                        }
+                                    </td>
+                                    <td class="text-end text-nowrap">
+                                        <a asp-action="Düzenle" asp-route-id="@uzmanlık.id" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i> Düzenle</a>
+                                        <form asp-action="Sil" asp-route-id="@uzmanlık.id" method="post" class="d-inline silme-formu" data-mesaj="@(uzmanlık.ad + " silinecek. Emin misiniz?")">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i> Sil</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_Doğrulama_Scriptleri" />
+}
