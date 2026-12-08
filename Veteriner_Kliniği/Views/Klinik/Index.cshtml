@@ -1,0 +1,85 @@
+@model Klinik
+@{
+    ViewData["Title"] = "Klinik Bilgileri";
+}
+
+<h1 class="h3 mb-3 text-marka"><i class="bi bi-building"></i> Klinik Bilgileri</h1>
+
+<form asp-action="Index" method="post">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+    <div class="row">
+        <div class="col-lg-5">
+            <div class="kart">
+                <h5 class="mb-3">İletişim</h5>
+                <div class="mb-3">
+                    <label asp-for="ad" class="form-label"></label>
+                    <input asp-for="ad" class="form-control" />
+                    <span asp-validation-for="ad" class="text-danger small"></span>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="adres" class="form-label"></label>
+                    <textarea asp-for="adres" class="form-control" rows="3"></textarea>
+                    <span asp-validation-for="adres" class="text-danger small"></span>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="telefon" class="form-label"></label>
+                    <input asp-for="telefon" class="form-control" />
+                    <span asp-validation-for="telefon" class="text-danger small"></span>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="e_posta" class="form-label"></label>
+                    <input asp-for="e_posta" class="form-control" />
+                    <span asp-validation-for="e_posta" class="text-danger small"></span>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-7">
+            <div class="kart">
+                <h5 class="mb-3">Çalışma Saatleri</h5>
+                <p class="small text-muted">Kapalı günlerin saatleri dikkate alınmaz. Veterinerlerin müsaitlik aralıkları bu saatlerin içinde kalmalıdır.</p>
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Gün</th>
+                                <th class="text-center">Açık</th>
+                                <th>Açılış</th>
+                                <th>Kapanış</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @for (var i = 0; i < Model.çalışma_saatleri.Count; i++)
+                            {
+                                <tr>
+                                    <td>
+                                        <input type="hidden" name="çalışma_saatleri[@i].id" value="@Model.çalışma_saatleri[i].id" />
+                                        <input type="hidden" name="çalışma_saatleri[@i].gün" value="@((int)Model.çalışma_saatleri[i].gün)" />
+                                        <input type="hidden" name="çalışma_saatleri[@i].klinik_id" value="@Model.çalışma_saatleri[i].klinik_id" />
+                                        @Model.çalışma_saatleri[i].gün
+                                    </td>
+                                    <td class="text-center">
+                                        <input type="checkbox" name="çalışma_saatleri[@i].açık_mı" value="true" class="form-check-input" checked="@Model.çalışma_saatleri[i].açık_mı" />
+                                        <input type="hidden" name="çalışma_saatleri[@i].açık_mı" value="false" />
+                                    </td>
+                                    <td>
+                                        <input asp-for="çalışma_saatleri[i].açılış" type="time" asp-format="{0:HH:mm}" class="form-control form-control-sm" />
+                                        <span asp-validation-for="çalışma_saatleri[i].açılış" class="text-danger small"></span>
+                                    </td>
+                                    <td>
+                                        <input asp-for="çalışma_saatleri[i].kapanış" type="time" asp-format="{0:HH:mm}" class="form-control form-control-sm" />
+                                        <span asp-validation-for="çalışma_saatleri[i].kapanış" class="text-danger small"></span>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    <button type="submit" class="btn btn-marka"><i class="bi bi-save"></i> Kaydet</button>
+</form>
+
+@section Scripts {
+    <partial name="_Doğrulama_Scriptleri" />
+}

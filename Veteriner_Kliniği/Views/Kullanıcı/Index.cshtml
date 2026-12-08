@@ -1,0 +1,113 @@
+@model List<Kullanıcı_Satırı>
+@{
+    ViewData["Title"] = "Kullanıcılar";
+    var benim_id = ViewBag.benim_id as string;
+    var seçili_rol = ViewBag.rol as string;
+}
+
+<h1 class="h3 mb-3 text-marka"><i class="bi bi-people"></i> Kullanıcılar</h1>
+
+<div class="kart">
+    <form asp-action="Index" method="get" class="row g-2 mb-3">
+        <div class="col-sm-6 col-md-5">
+            <input type="text" name="ara" value="@ViewBag.ara" class="form-control" placeholder="Ad, soyad ya da e-posta ara" />
+        </div>
+        <div class="col-sm-4 col-md-3">
+            <select name="rol" class="form-select">
+                <option value="">Bütün roller</option>
+                <option value="@Roller.admin" selected="@(seçili_rol == Roller.admin)">Yönetici</option>
+                <option value="@Roller.veteriner" selected="@(seçili_rol == Roller.veteriner)">Veteriner</option>
+                <option value="@Roller.üye" selected="@(seçili_rol == Roller.üye)">Üye</option>
+            </select>
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-outline-secondary"><i class="bi bi-search"></i> Ara</button>
+            @if (!string.IsNullOrWhiteSpace(ViewBag.ara as string) || !string.IsNullOrWhiteSpace(seçili_rol))
+            {
+                <a asp-action="Index" class="btn btn-link">Temizle</a>
+            }
+        </div>
+    </form>
+
+    @if (Model.Count == 0)
+    {
+        <p class="text-muted mb-0">Aramanıza uygun kullanıcı bulunamadı.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Ad Soyad</th>
+                        <th>E-posta</th>
+                        <th>Telefon</th>
+                        <th>Rol</th>
+                        <th class="text-center">Hayvan</th>
+                        <th>Kayıt Tarihi</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var satır in Model)
+                    {
+                        var kendisi_mi = satır.id == benim_id;
+                        var veteriner_mi = satır.rol == Roller.veteriner;
+                        <tr>
+                            <td>
+                                @satır.ad_soyad
+                                @if (kendisi_mi)
+                                {
+                                    <span class="badge text-bg-info">Siz</span>
+                                }
+                            </td>
+                            <td>@satır.e_posta</td>
+                            <td>@(string.IsNullOrWhiteSpace(satır.telefon) ? "-" : satır.telefon)</td>
+                            <td>
+                                @if (satır.rol == Roller.admin)
+                                {
+                                    <span class="badge text-bg-danger">Yönetici</span>
+                                }
+                                else if (veteriner_mi)
+                                {
+                                    <span class="badge text-bg-primary">Veteriner</span>
+                                }
+                                else if (satır.rol == Roller.üye)
+                                {
+                                    <span class="badge text-bg-secondary">Üye</span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">-</span>
+                                }
+                            </td>
+                            <td class="text-center">@satır.hayvan_sayısı</td>
+                            <td>@Biçim.tarih(satır.kayıt_tarihi)</td>
+                            <td class="text-end text-nowrap">
+                                @if (!kendisi_mi && !veteriner_mi)
+                                {
+                                    <form asp-action="Rol_Değiştir" asp-route-id="@satır.id" method="post" class="d-inline">
+                                        <button type="submit" class="btn btn-sm btn-outline-primary">
+                                            @if (satır.rol == Roller.admin)
+                                            {
+                                                <span><i class="bi bi-person-down"></i> Üye Yap</span>
+                                            }
+                                            else
+                                            {
+                                                <span><i class="bi bi-person-up"></i> Yönetici Yap</span>
+                                            }
+                                        </button>
+                                    </form>
+                                    <form asp-action="Sil" asp-route-id="@satır.id" method="post" class="d-inline silme-formu" data-mesaj="@(satır.ad_soyad + " ve kayıtlı hayvanları silinecek. Emin misiniz?")">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i> Sil</button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <p class="small text-muted mt-2 mb-0">Veteriner hesapları Veterinerler sayfasından yönetilir.</p>
+    }
+</div>

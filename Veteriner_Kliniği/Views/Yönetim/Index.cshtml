@@ -1,0 +1,194 @@
+@model Yönetim_Özeti
+@{
+    ViewData["Title"] = "Yönetim Paneli";
+    var bekleyenler = (List<Randevu>)ViewBag.bekleyenler;
+    var filtre_var_mı = Model.ilk_tarih.HasValue || Model.son_tarih.HasValue;
+}
+
+<h1 class="h3 mb-3 text-marka"><i class="bi bi-speedometer2"></i> Yönetim Paneli</h1>
+
+<div class="row">
+    <div class="col-6 col-md-4 col-xl-2">
+        <div class="istatistik">
+            <div class="sayi">@Model.üye_sayısı</div>
+            <div class="baslik">Üye</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+        <div class="istatistik">
+            <div class="sayi">@Model.veteriner_sayısı</div>
+            <div class="baslik">Veteriner</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+        <div class="istatistik">
+            <div class="sayi">@Model.hayvan_sayısı</div>
+            <div class="baslik">Kayıtlı Hayvan</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+        <div class="istatistik">
+            <div class="sayi">@Model.hizmet_sayısı</div>
+            <div class="baslik">Aktif Hizmet</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+        <div class="istatistik">
+            <div class="sayi">@Model.bugünkü_randevu</div>
+            <div class="baslik">Bugünkü Randevu</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+        <div class="istatistik">
+            <div class="sayi">@Model.bekleyen_randevu</div>
+            <div class="baslik">Onay Bekleyen</div>
+        </div>
+    </div>
+</div>
+
+<div class="kart">
+    <form asp-action="Index" method="get" class="row g-2 align-items-end">
+        <div class="col-sm-4 col-md-3">
+            <label asp-for="ilk_tarih" class="form-label small"></label>
+            <input asp-for="ilk_tarih" class="form-control" />
+        </div>
+        <div class="col-sm-4 col-md-3">
+            <label asp-for="son_tarih" class="form-label small"></label>
+            <input asp-for="son_tarih" class="form-control" />
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-outline-secondary"><i class="bi bi-funnel"></i> Raporu Getir</button>
+            @if (filtre_var_mı)
+            {
+                <a asp-action="Index" class="btn btn-link">Temizle</a>
+            }
+        </div>
+        <div class="col text-md-end">
+            <span class="text-muted small">Toplam ciro</span>
+            <div class="fs-4 fw-semibold text-marka">@Biçim.para(Model.toplam_ciro)</div>
+        </div>
+    </form>
+    <p class="small text-muted mt-2 mb-0">
+        @if (filtre_var_mı)
+        {
+            @("Rapor dönemi: " + Biçim.tarih(Model.ilk_tarih) + " - " + Biçim.tarih(Model.son_tarih))
+        }
+        else
+        {
+            @("Rapor bütün randevuları kapsar.")
+        }
+        Ciroya yalnız tamamlanan randevular katılır.
+    </p>
+</div>
+
+<div class="kart">
+    <h5 class="mb-3"><i class="bi bi-clipboard2-data"></i> Hizmet Raporu</h5>
+    <div class="table-responsive">
+        <table class="table table-sm table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Hizmet</th>
+                    <th class="text-end">Güncel Ücret</th>
+                    <th class="text-center">Randevu</th>
+                    <th class="text-center">Bekleyen</th>
+                    <th class="text-center">Onaylanan</th>
+                    <th class="text-center">Tamamlanan</th>
+                    <th class="text-center">Reddedilen</th>
+                    <th class="text-center">İptal</th>
+                    <th class="text-end">Ciro</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var satır in Model.hizmet_raporu)
+                {
+                    <tr>
+                        <td>@satır.hizmet</td>
+                        <td class="text-end">@Biçim.para(satır.güncel_ücret)</td>
+                        <td class="text-center">@satır.randevu_sayısı</td>
+                        <td class="text-center">@satır.bekleyen</td>
+                        <td class="text-center">@satır.onaylanan</td>
+                        <td class="text-center">@satır.tamamlanan</td>
+                        <td class="text-center">@satır.reddedilen</td>
+                        <td class="text-center">@satır.iptal_edilen</td>
+                        <td class="text-end">@Biçim.para(satır.ciro)</td>
+                    </tr>
+                }
+            </tbody>
+            <tfoot>
+                <tr class="fw-semibold">
+                    <td>Toplam</td>
+                    <td></td>
+                    <td class="text-center">@Model.hizmet_raporu.Sum(s => s.randevu_sayısı)</td>
+                    <td class="text-center">@Model.hizmet_raporu.Sum(s => s.bekleyen)</td>
+                    <td class="text-center">@Model.hizmet_raporu.Sum(s => s.onaylanan)</td>
+                    <td class="text-center">@Model.hizmet_raporu.Sum(s => s.tamamlanan)</td>
+                    <td class="text-center">@Model.hizmet_raporu.Sum(s => s.reddedilen)</td>
+                    <td class="text-center">@Model.hizmet_raporu.Sum(s => s.iptal_edilen)</td>
+                    <td class="text-end">@Biçim.para(Model.toplam_ciro)</td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-6">
+        <div class="kart">
+            <h5 class="mb-3"><i class="bi bi-person-badge"></i> Veteriner Raporu</h5>
+            <div class="table-responsive">
+                <table class="table table-sm table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Veteriner</th>
+                            <th class="text-center">Randevu</th>
+                            <th class="text-center">Bekleyen</th>
+                            <th class="text-center">Onaylanan</th>
+                            <th class="text-center">Tamamlanan</th>
+                            <th class="text-end">Ciro</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var satır in Model.veteriner_raporu)
+                        {
+                            <tr>
+                                <td><a asp-controller="Veteriner" asp-action="Detay" asp-route-id="@satır.veteriner_id">@satır.veteriner</a></td>
+                                <td class="text-center">@satır.randevu_sayısı</td>
+                                <td class="text-center">@satır.bekleyen</td>
+                                <td class="text-center">@satır.onaylanan</td>
+                                <td class="text-center">@satır.tamamlanan</td>
+                                <td class="text-end">@Biçim.para(satır.ciro)</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="kart">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="mb-0"><i class="bi bi-hourglass-split"></i> Onay Bekleyen Randevular</h5>
+                <a asp-controller="Randevu" asp-action="Index" asp-route-durum="Bekliyor" class="small">Tümü</a>
+            </div>
+            @if (bekleyenler.Count == 0)
+            {
+                <p class="text-muted mb-0">Onay bekleyen randevu yok.</p>
+            }
+            else
+            {
+                <ul class="list-group list-group-flush">
+                    @foreach (var randevu in bekleyenler)
+                    {
+                        <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+                            <div>
+                                <a asp-controller="Randevu" asp-action="Detay" asp-route-id="@randevu.id">@Biçim.tarih_saat(randevu.başlangıç)</a>
+                                <div class="small text-muted">@randevu.evcil_hayvan?.ad - @randevu.hizmet?.ad - @randevu.veteriner?.tam_ad</div>
+                            </div>
+                            <partial name="_Durum_Rozeti" model="randevu.durum" />
+                        </li>
+                    }
+                </ul>
+            }
+        </div>
+    </div>
+</div>
