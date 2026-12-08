@@ -1,0 +1,97 @@
+@model Veteriner_Formu
+@{
+    var hizmetler = (List<Hizmet>)ViewBag.hizmetler;
+    var uzmanlıklar = (List<Uzmanlık>)ViewBag.uzmanlıklar;
+    var düzenleme_mi = Model.id > 0;
+}
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+<div class="row">
+    <div class="col-sm-4 mb-3">
+        <label asp-for="unvan" class="form-label"></label>
+        <input asp-for="unvan" class="form-control" placeholder="Vet. Hekim" />
+        <span asp-validation-for="unvan" class="text-danger small"></span>
+    </div>
+    <div class="col-sm-4 mb-3">
+        <label asp-for="ad" class="form-label"></label>
+        <input asp-for="ad" class="form-control" />
+        <span asp-validation-for="ad" class="text-danger small"></span>
+    </div>
+    <div class="col-sm-4 mb-3">
+        <label asp-for="soyad" class="form-label"></label>
+        <input asp-for="soyad" class="form-control" />
+        <span asp-validation-for="soyad" class="text-danger small"></span>
+    </div>
+</div>
+<div class="mb-3">
+    <label asp-for="telefon" class="form-label"></label>
+    <input asp-for="telefon" class="form-control" placeholder="05xx xxx xx xx" />
+    <span asp-validation-for="telefon" class="text-danger small"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="özgeçmiş" class="form-label"></label>
+    <textarea asp-for="özgeçmiş" class="form-control" rows="3"></textarea>
+    <span asp-validation-for="özgeçmiş" class="text-danger small"></span>
+</div>
+
+<h6 class="mt-4">Giriş Bilgileri</h6>
+<div class="row">
+    <div class="col-sm-6 mb-3">
+        <label asp-for="e_posta" class="form-label"></label>
+        @if (düzenleme_mi)
+        {
+            <p class="form-control-plaintext">@(string.IsNullOrEmpty(Model.e_posta) ? "-" : Model.e_posta)</p>
+        }
+        else
+        {
+            <input asp-for="e_posta" class="form-control" autocomplete="off" />
+            <span asp-validation-for="e_posta" class="text-danger small"></span>
+        }
+    </div>
+    <div class="col-sm-6 mb-3">
+        <label asp-for="şifre" class="form-label"></label>
+        <input asp-for="şifre" class="form-control" autocomplete="new-password" />
+        @if (düzenleme_mi)
+        {
+            <div class="form-text">Boş bırakılırsa değişmez.</div>
+        }
+        <span asp-validation-for="şifre" class="text-danger small"></span>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label class="form-label">Verdiği Hizmetler</label>
+        @if (hizmetler.Count == 0)
+        {
+            <p class="text-muted small">Önce hizmet eklemelisiniz.</p>
+        }
+        @foreach (var hizmet in hizmetler)
+        {
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="seçili_hizmetler" value="@hizmet.id" id="hizmet_@hizmet.id" checked="@(Model.seçili_hizmetler.Contains(hizmet.id))" />
+                <label class="form-check-label" for="hizmet_@hizmet.id">
+                    @hizmet.ad
+                    @if (!hizmet.aktif_mi)
+                    {
+                        <span class="badge text-bg-secondary">Pasif</span>
+                    }
+                </label>
+            </div>
+        }
+    </div>
+    <div class="col-md-6 mb-3">
+        <label class="form-label">Uzmanlık Alanları</label>
+        @if (uzmanlıklar.Count == 0)
+        {
+            <p class="text-muted small">Önce uzmanlık alanı eklemelisiniz.</p>
+        }
+        @foreach (var uzmanlık in uzmanlıklar)
+        {
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="seçili_uzmanlıklar" value="@uzmanlık.id" id="uzmanlik_@uzmanlık.id" checked="@(Model.seçili_uzmanlıklar.Contains(uzmanlık.id))" />
+                <label class="form-check-label" for="uzmanlik_@uzmanlık.id">@uzmanlık.ad</label>
+            </div>
+        }
+    </div>
+</div>

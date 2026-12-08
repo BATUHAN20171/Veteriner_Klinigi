@@ -1,0 +1,110 @@
+@model Veteriner_Müsaitlik
+@{
+    var veteriner = (Veteriner)ViewBag.veteriner;
+    var klinik_saatleri = (List<Çalışma_Saati>)ViewBag.klinik_saatleri;
+    var müsaitlikler = veteriner.müsaitlikler.OrderBy(m => m.gün).ThenBy(m => m.başlangıç).ToList();
+    ViewData["Title"] = "Müsaitlik - " + veteriner.tam_ad;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0 text-marka"><i class="bi bi-calendar-week"></i> Çalışma Saatleri</h1>
+    <a asp-action="Detay" asp-route-id="@veteriner.id" class="btn btn-outline-secondary"><i class="bi bi-person-badge"></i> @veteriner.tam_ad</a>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="kart">
+            <h5 class="mb-3">Yeni Çalışma Aralığı</h5>
+            <form asp-action="Müsaitlik_Ekle" method="post">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+                <input type="hidden" name="veteriner_id" value="@Model.veteriner_id" />
+                <div class="row g-2 align-items-end">
+                    <div class="col-sm-4">
+                        <label asp-for="gün" class="form-label"></label>
+                        <select asp-for="gün" class="form-select" asp-items="Html.GetEnumSelectList<Gün>()"></select>
+                        <span asp-validation-for="gün" class="text-danger small"></span>
+                    </div>
+                    <div class="col-sm-3">
+                        <label asp-for="başlangıç" class="form-label"></label>
+                        <input asp-for="başlangıç" type="time" asp-format="{0:HH:mm}" class="form-control" />
+                        <span asp-validation-for="başlangıç" class="text-danger small"></span>
+                    </div>
+                    <div class="col-sm-3">
+                        <label asp-for="bitiş" class="form-label"></label>
+                        <input asp-for="bitiş" type="time" asp-format="{0:HH:mm}" class="form-control" />
+                        <span asp-validation-for="bitiş" class="text-danger small"></span>
+                    </div>
+                    <div class="col-sm-2">
+                        <button type="submit" class="btn btn-marka w-100"><i class="bi bi-plus-lg"></i> Ekle</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <div class="kart">
+            <h5 class="mb-3">Kayıtlı Aralıklar</h5>
+            @if (müsaitlikler.Count == 0)
+            {
+                <p class="text-muted mb-0">Henüz çalışma aralığı girilmemiş. Çalışma aralığı olmayan veterinere randevu verilemez.</p>
+            }
+            else
+            {
+                <table class="table table-sm align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Gün</th>
+                            <th>Başlangıç</th>
+                            <th>Bitiş</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var müsaitlik in müsaitlikler)
+                        {
+                            <tr>
+                                <td>@müsaitlik.gün</td>
+                                <td>@Biçim.saat(müsaitlik.başlangıç)</td>
+                                <td>@Biçim.saat(müsaitlik.bitiş)</td>
+                                <td class="text-end">
+                                    <form asp-action="Müsaitlik_Sil" asp-route-id="@müsaitlik.id" method="post" class="d-inline silme-formu" data-mesaj="@(müsaitlik.gün + " " + Biçim.saat(müsaitlik.başlangıç) + " - " + Biçim.saat(müsaitlik.bitiş) + " aralığı silinecek. Emin misiniz?")">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i> Sil</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="kart">
+            <h5><i class="bi bi-building"></i> Kliniğin Çalışma Saatleri</h5>
+            <p class="small text-muted">Çalışma aralıkları bu saatlerin dışına çıkamaz.</p>
+            <table class="table table-sm mb-0">
+                <tbody>
+                    @foreach (var saat in klinik_saatleri)
+                    {
+                        <tr>
+                            <td>@saat.gün</td>
+                            <td class="text-end">
+                                @if (saat.açık_mı)
+                                {
+                                    @(Biçim.saat(saat.açılış) + " - " + Biçim.saat(saat.kapanış))
+                                }
+                                else
+                                {
+                                    <span class="text-danger">Kapalı</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_Doğrulama_Scriptleri" />
+}

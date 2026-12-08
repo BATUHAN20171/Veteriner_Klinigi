@@ -1,0 +1,114 @@
+@model Veteriner
+@inject Erişim_Servisi erişim
+@{
+    ViewData["Title"] = Model.tam_ad;
+    var admin_mi = User.IsInRole(Roller.admin);
+    var personel_mi = admin_mi || User.IsInRole(Roller.veteriner);
+    var yönetebilir_mi = personel_mi && await erişim.veterineri_yönetebilir_mi(User, Model.id);
+    var müsaitlikler = Model.müsaitlikler.OrderBy(m => m.gün).ThenBy(m => m.başlangıç).ToList();
+}
+
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+    <h1 class="h3 mb-0 text-marka"><i class="bi bi-person-badge"></i> @Model.tam_ad</h1>
+    <div class="d-flex gap-2">
+        @if (admin_mi)
+        {
+            <a asp-action="Düzenle" asp-route-id="@Model.id" class="btn btn-outline-primary"><i class="bi bi-pencil"></i> Düzenle</a>
+        }
+        @if (yönetebilir_mi)
+        {
+            <a asp-action="Müsaitlik" asp-route-id="@Model.id" class="btn btn-outline-secondary"><i class="bi bi-calendar-week"></i> Müsaitlik</a>
+        }
+        @if (admin_mi)
+        {
+            <form asp-action="Sil" asp-route-id="@Model.id" method="post" class="silme-formu" data-mesaj="@(Model.tam_ad + " ve giriş hesabı silinecek. Emin misiniz?")">
+                <button type="submit" class="btn btn-outline-danger"><i class="bi bi-trash"></i> Sil</button>
+            </form>
+        }
+        @if (!personel_mi)
+        {
+            <a asp-controller="Randevu" asp-action="Ekle" asp-route-veteriner_id="@Model.id" class="btn btn-marka"><i class="bi bi-calendar-plus"></i> Randevu Al</a>
+        }
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-7">
+        <div class="kart">
+            <h5>Hakkında</h5>
+            @if (!string.IsNullOrWhiteSpace(Model.özgeçmiş))
+            {
+                <p>@Model.özgeçmiş</p>
+            }
+            else
+            {
+                <p class="text-muted">Özgeçmiş bilgisi girilmemiş.</p>
+            }
+            @if (!string.IsNullOrWhiteSpace(Model.telefon))
+            {
+                <p class="mb-2"><i class="bi bi-telephone"></i> @Model.telefon</p>
+            }
+            <div class="mb-2">
+                <span class="me-1">Uzmanlık alanları:</span>
+                @if (Model.uzmanlıklar.Count == 0)
+                {
+                    <span class="text-muted">-</span>
+                }
+                @foreach (var uzmanlık in Model.uzmanlıklar.OrderBy(u => u.ad))
+                {
+                    <span class="badge text-bg-light border me-1">@uzmanlık.ad</span>
+                }
+            </div>
+        </div>
+        <div class="kart">
+            <h5>Verdiği Hizmetler</h5>
+            @if (Model.hizmetler.Count == 0)
+            {
+                <p class="text-muted mb-0">Bu veterinere henüz hizmet atanmamış.</p>
+            }
+            else
+            {
+                <ul class="list-group list-group-flush">
+                    @foreach (var hizmet in Model.hizmetler.OrderBy(h => h.ad))
+                    {
+                        <li class="list-group-item px-0 d-flex justify-content-between">
+                            <span>
+                                @hizmet.ad
+                                @if (!hizmet.aktif_mi)
+                                {
+                                    <span class="badge text-bg-secondary">Pasif</span>
+                                }
+                            </span>
+                            <span class="text-muted small">@hizmet.süre_dakika dk - @Biçim.para(hizmet.ücret)</span>
+                        </li>
+                    }
+                </ul>
+            }
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="kart">
+            <h5><i class="bi bi-clock"></i> Çalışma Saatleri</h5>
+            @if (müsaitlikler.Count == 0)
+            {
+                <p class="text-muted mb-0">Çalışma saatleri henüz girilmemiş.</p>
+            }
+            else
+            {
+                <table class="table table-sm mb-0">
+                    <tbody>
+                        @foreach (var müsaitlik in müsaitlikler)
+                        {
+                            <tr>
+                                <td>@müsaitlik.gün</td>
+                                <td class="text-end">@(Biçim.saat(müsaitlik.başlangıç) + " - " + Biçim.saat(müsaitlik.bitiş))</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+    </div>
+</div>
+
+<a asp-action="Index" class="btn btn-link px-0"><i class="bi bi-arrow-left"></i> Veteriner listesine dön</a>

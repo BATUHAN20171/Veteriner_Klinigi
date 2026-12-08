@@ -1,0 +1,21 @@
+@model Veteriner_Formu
+@{
+    ViewData["Title"] = "Veterineri Düzenle";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-9">
+        <div class="kart">
+            <h1 class="h4 mb-3 text-marka"><i class="bi bi-pencil-square"></i> Veterineri Düzenle</h1>
+            <form asp-action="Düzenle" asp-route-id="@Model.id" method="post">
+                <partial name="_Veteriner_Formu" model="Model" />
+                <button type="submit" class="btn btn-marka"><i class="bi bi-save"></i> Kaydet</button>
+                <a asp-action="Detay" asp-route-id="@Model.id" class="btn btn-outline-secondary">Vazgeç</a>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_Doğrulama_Scriptleri" />
+}

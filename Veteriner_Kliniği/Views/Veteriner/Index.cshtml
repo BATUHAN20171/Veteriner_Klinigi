@@ -1,0 +1,76 @@
+@model List<Veteriner>
+@{
+    var admin_mi = User.IsInRole(Roller.admin);
+    ViewData["Title"] = admin_mi ? "Veterinerler" : "Veterinerlerimiz";
+    var filtre_var_mı = ViewBag.uzmanlık_id != null || ViewBag.hizmet_id != null;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0 text-marka"><i class="bi bi-person-badge"></i> @ViewData["Title"]</h1>
+    @if (admin_mi)
+    {
+        <a asp-action="Ekle" class="btn btn-marka"><i class="bi bi-plus-lg"></i> Yeni Veteriner</a>
+    }
+</div>
+
+<div class="kart">
+    <form asp-action="Index" method="get" class="row g-2 align-items-end">
+        <div class="col-sm-5 col-md-4">
+            <label for="uzmanlik_secimi" class="form-label small">Uzmanlık Alanı</label>
+            <select id="uzmanlik_secimi" name="uzmanlık_id" class="form-select" asp-items="ViewBag.uzmanlık_listesi">
+                <option value="">Tümü</option>
+            </select>
+        </div>
+        <div class="col-sm-5 col-md-4">
+            <label for="hizmet_filtresi" class="form-label small">Hizmet</label>
+            <select id="hizmet_filtresi" name="hizmet_id" class="form-select" asp-items="ViewBag.hizmet_listesi">
+                <option value="">Tümü</option>
+            </select>
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-outline-secondary"><i class="bi bi-funnel"></i> Filtrele</button>
+            @if (filtre_var_mı)
+            {
+                <a asp-action="Index" class="btn btn-link">Temizle</a>
+            }
+        </div>
+    </form>
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="kart">
+        <p class="text-muted mb-0">Seçilen ölçütlere uygun veteriner bulunamadı.</p>
+    </div>
+}
+else
+{
+    <div class="row g-3 mb-3">
+        @foreach (var veteriner in Model)
+        {
+            <div class="col-md-6 col-lg-4">
+                <div class="kart h-100 mb-0">
+                    <h5 class="mb-1">@veteriner.tam_ad</h5>
+                    <div class="mb-2">
+                        @foreach (var uzmanlık in veteriner.uzmanlıklar.OrderBy(u => u.ad))
+                        {
+                            <span class="badge text-bg-light border me-1">@uzmanlık.ad</span>
+                        }
+                    </div>
+                    @if (veteriner.hizmetler.Count > 0)
+                    {
+                        <p class="small text-muted mb-2">
+                            <i class="bi bi-clipboard2-pulse"></i> @string.Join(", ", veteriner.hizmetler.OrderBy(h => h.ad).Select(h => h.ad))
+                        </p>
+                    }
+                    <a asp-action="Detay" asp-route-id="@veteriner.id" class="btn btn-sm btn-outline-primary">Detay</a>
+                    @if (admin_mi)
+                    {
+                        <a asp-action="Düzenle" asp-route-id="@veteriner.id" class="btn btn-sm btn-outline-secondary"><i class="bi bi-pencil"></i> Düzenle</a>
+                        <a asp-action="Müsaitlik" asp-route-id="@veteriner.id" class="btn btn-sm btn-outline-secondary"><i class="bi bi-calendar-week"></i> Müsaitlik</a>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+}
