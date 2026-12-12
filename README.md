@@ -22,7 +22,7 @@ Web Programlama dersi (2026-2027 Güz) dönem projesi raporudur.
 
 ## 1. Giriş
 
-Bu projede tek bir veteriner kliniği ("Mavi Pati Veteriner Kliniği") için bir randevu ve hasta takip sistemi geliştirdim. Uygulama ASP.NET Core MVC ile yazıldı ve üç tür kullanıcıya hizmet veriyor:
+Bu projede tek bir veteriner kliniği ("Kayseri Hayvan Hastanesi") için bir randevu ve hasta takip sistemi geliştirdim. Uygulama ASP.NET Core MVC ile yazıldı ve üç tür kullanıcıya hizmet veriyor:
 
 - **Hayvan sahibi (Üye):** Siteye kayıt olur, evcil hayvanlarını (tür, ırk, doğum tarihi, kilo, isteğe bağlı fotoğraf) ekler, aşı kayıtlarını tutar ve hizmet, hayvan ve veteriner seçerek randevu talebi oluşturur.
 - **Veteriner:** Kendi müsaitlik saatlerini girer, kendisine gelen randevu taleplerini onaylar ya da reddeder, randevu saati geldikten sonra muayene notu yazar. Not girilince randevu "Tamamlandı" olur.
@@ -330,10 +330,10 @@ Uygulama `http://localhost:5080` adresinde açılır. Ayrı bir veritabanı kurm
 | Rol | E-posta | Şifre |
 |---|---|---|
 | Admin | b241210061@sakarya.edu.tr | sau |
-| Veteriner | elif@mavipati.com, murat@mavipati.com, zeynep@mavipati.com | vet123 |
+| Veteriner | elif@kayserihayvan.com, murat@kayserihayvan.com, zeynep@kayserihayvan.com | vet123 |
 | Üye | ayse@ornek.com, mehmet@ornek.com | uye123 |
 
-**Örnek veriler:** "Mavi Pati Veteriner Kliniği" (hafta içi 09:00-19:00, cumartesi 10:00-16:00, pazar kapalı); 5 hizmet (Genel Muayene, Aşı Uygulaması, Kısırlaştırma, Diş Temizliği, Tıraş ve Bakım); 4 uzmanlık alanı; 3 veteriner (Elif Yıldırım, Murat Kaya, Zeynep Arslan); 3 evcil hayvan (Ayşe'nin kedisi Pamuk ve muhabbet kuşu Limon, Mehmet'in köpeği Karabaş); 9 randevu ve 8 aşı kaydı. Örnek randevu ve aşı tarihleri, uygulamanın ilk açıldığı güne göre ayarlanır.
+**Örnek veriler:** "Kayseri Hayvan Hastanesi" (hafta içi 09:00-19:00, cumartesi 10:00-16:00, pazar kapalı); 5 hizmet (Genel Muayene, Aşı Uygulaması, Kısırlaştırma, Diş Temizliği, Tıraş ve Bakım); 4 uzmanlık alanı; 3 veteriner (Elif Yıldırım, Murat Kaya, Zeynep Arslan); 3 evcil hayvan (Ayşe'nin kedisi Pamuk ve muhabbet kuşu Limon, Mehmet'in köpeği Karabaş); 9 randevu ve 8 aşı kaydı. Örnek randevu ve aşı tarihleri, uygulamanın ilk açıldığı güne göre ayarlanır.
 
 ## 8. Ekran Görüntüleri
 

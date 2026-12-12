@@ -30,18 +30,18 @@ public static class Veri_Tohumu
             return;
         }
 
-        var elif_hesabı = await kullanıcı_ekle(kullanıcı_yöneticisi, "elif@mavipati.com", "vet123", "Elif", "Yıldırım", Roller.veteriner);
-        var murat_hesabı = await kullanıcı_ekle(kullanıcı_yöneticisi, "murat@mavipati.com", "vet123", "Murat", "Kaya", Roller.veteriner);
-        var zeynep_hesabı = await kullanıcı_ekle(kullanıcı_yöneticisi, "zeynep@mavipati.com", "vet123", "Zeynep", "Arslan", Roller.veteriner);
+        var elif_hesabı = await kullanıcı_ekle(kullanıcı_yöneticisi, "elif@kayserihayvan.com", "vet123", "Elif", "Yıldırım", Roller.veteriner);
+        var murat_hesabı = await kullanıcı_ekle(kullanıcı_yöneticisi, "murat@kayserihayvan.com", "vet123", "Murat", "Kaya", Roller.veteriner);
+        var zeynep_hesabı = await kullanıcı_ekle(kullanıcı_yöneticisi, "zeynep@kayserihayvan.com", "vet123", "Zeynep", "Arslan", Roller.veteriner);
         var ayşe = await kullanıcı_ekle(kullanıcı_yöneticisi, "ayse@ornek.com", "uye123", "Ayşe", "Demir", Roller.üye);
         var mehmet = await kullanıcı_ekle(kullanıcı_yöneticisi, "mehmet@ornek.com", "uye123", "Mehmet", "Çelik", Roller.üye);
 
         var klinik = new Klinik
         {
-            ad = "Mavi Pati Veteriner Kliniği",
-            adres = "Kemalpaşa Mah. Üniversite Cad. No:12 Serdivan/Sakarya",
-            telefon = "0264 555 12 34",
-            e_posta = "iletisim@mavipati.com"
+            ad = "Kayseri Hayvan Hastanesi",
+            adres = "Sahabiye Mah. Ahmet Paşa Cad. No:12 Kocasinan/Kayseri",
+            telefon = "0352 555 12 34",
+            e_posta = "iletisim@kayserihayvan.com"
         };
 
         foreach (var gün in Enum.GetValues<Gün>())
