@@ -5,41 +5,47 @@
     var filtre_var_mı = Model.ilk_tarih.HasValue || Model.son_tarih.HasValue;
 }
 
-<h1 class="h3 mb-3 text-marka"><i class="bi bi-speedometer2"></i> Yönetim Paneli</h1>
+<h1 class="h3 mb-3 sayfa-basligi"><i class="bi bi-speedometer2"></i> Yönetim Paneli</h1>
 
 <div class="row">
     <div class="col-6 col-md-4 col-xl-2">
         <div class="istatistik">
+            <i class="bi bi-people"></i>
             <div class="sayi">@Model.üye_sayısı</div>
             <div class="baslik">Üye</div>
         </div>
     </div>
     <div class="col-6 col-md-4 col-xl-2">
         <div class="istatistik">
+            <i class="bi bi-person-badge"></i>
             <div class="sayi">@Model.veteriner_sayısı</div>
             <div class="baslik">Veteriner</div>
         </div>
     </div>
     <div class="col-6 col-md-4 col-xl-2">
         <div class="istatistik">
+            <i class="bi bi-heart"></i>
             <div class="sayi">@Model.hayvan_sayısı</div>
             <div class="baslik">Kayıtlı Hayvan</div>
         </div>
     </div>
     <div class="col-6 col-md-4 col-xl-2">
         <div class="istatistik">
+            <i class="bi bi-clipboard2-pulse"></i>
             <div class="sayi">@Model.hizmet_sayısı</div>
             <div class="baslik">Aktif Hizmet</div>
         </div>
     </div>
     <div class="col-6 col-md-4 col-xl-2">
         <div class="istatistik">
+            <i class="bi bi-calendar-day"></i>
             <div class="sayi">@Model.bugünkü_randevu</div>
             <div class="baslik">Bugünkü Randevu</div>
         </div>
     </div>
     <div class="col-6 col-md-4 col-xl-2">
         <div class="istatistik">
+            <i class="bi bi-hourglass-split"></i>
             <div class="sayi">@Model.bekleyen_randevu</div>
             <div class="baslik">Onay Bekleyen</div>
         </div>

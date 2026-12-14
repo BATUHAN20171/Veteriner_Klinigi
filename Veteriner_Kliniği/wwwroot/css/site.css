@@ -1,6 +1,13 @@
 :root {
-    --marka: #1f6f8b;
-    --marka-koyu: #155266;
+    --marka: #106ffd;
+    --marka-koyu: #0b52c4;
+    --lacivert: #0f2240;
+    --lacivert-acik: #1b3a66;
+    --buz: #eaf3fe;
+    --kar: #fbfdff;
+    --sis: #d3e3f6;
+    --bakir: #c06a2b;
+    --golge: 0 2px 10px rgba(15, 34, 64, .07);
 }
 
 html {
@@ -9,7 +16,8 @@ html {
 }
 
 body {
-    background-color: #f5f8fa;
+    background-color: #f1f6fd;
+    color: #1d2b3e;
     display: flex;
     flex-direction: column;
     min-height: 100vh;
@@ -24,7 +32,37 @@ body > .container {
 }
 
 .text-marka {
-    color: var(--marka);
+    color: var(--marka-koyu);
+}
+
+.ust-menu {
+    background: linear-gradient(90deg, var(--lacivert), var(--lacivert-acik) 55%, var(--marka-koyu));
+    box-shadow: 0 2px 8px rgba(15, 34, 64, .25);
+}
+
+.ust-menu .navbar-brand img {
+    background-color: #fff;
+    border-radius: 8px;
+    padding: 2px;
+}
+
+.navbar .nav-link,
+.navbar .navbar-brand {
+    color: #fff;
+}
+
+.navbar .nav-link:hover {
+    color: #bcd8ff;
+}
+
+.ust-menu .dropdown-menu {
+    border: 1px solid var(--sis);
+    border-radius: 10px;
+    box-shadow: var(--golge);
+}
+
+.btn {
+    border-radius: 8px;
 }
 
 .btn-marka {
@@ -40,59 +78,163 @@ body > .container {
     color: #fff;
 }
 
-.navbar .nav-link,
-.navbar .navbar-brand {
+.btn-outline-primary {
+    --bs-btn-color: var(--marka);
+    --bs-btn-border-color: var(--marka);
+    --bs-btn-hover-bg: var(--marka);
+    --bs-btn-hover-border-color: var(--marka);
+}
+
+.btn-outline-secondary {
+    --bs-btn-color: var(--lacivert-acik);
+    --bs-btn-border-color: #b6c9e2;
+    --bs-btn-hover-bg: var(--lacivert-acik);
+    --bs-btn-hover-border-color: var(--lacivert-acik);
+}
+
+.btn-kar {
+    background-color: #fff;
+    color: var(--lacivert);
+    border: 1px solid #fff;
+}
+
+.btn-kar:hover {
+    background-color: var(--buz);
+    color: var(--lacivert);
+}
+
+.btn-cizgili {
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, .7);
+}
+
+.btn-cizgili:hover {
+    background-color: rgba(255, 255, 255, .15);
     color: #fff;
 }
 
-.navbar .nav-link:hover {
-    color: #d8eef5;
+.kart,
+.istatistik {
+    background-color: var(--kar);
+    border: 1px solid var(--sis);
+    border-radius: 14px;
+    box-shadow: var(--golge);
 }
 
 .kart {
-    background-color: #fff;
-    border: 1px solid #e1e8ed;
-    border-radius: 8px;
     padding: 1.25rem;
     margin-bottom: 1.25rem;
 }
 
 .kart h5 {
-    color: var(--marka-koyu);
+    color: var(--lacivert);
+    font-weight: 600;
+}
+
+.kart h5 .bi {
+    color: var(--marka);
+}
+
+.kucuk-kart {
+    background-color: #fff;
+    border: 1px solid var(--sis);
+    border-top: 3px solid var(--marka);
+    border-radius: 10px;
+    padding: 1rem;
+}
+
+.sayfa-basligi {
+    color: var(--lacivert);
+    font-weight: 600;
+    padding-bottom: .4rem;
+    position: relative;
+}
+
+.sayfa-basligi::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 56px;
+    height: 3px;
+    border-radius: 3px;
+    background-color: var(--bakir);
+}
+
+.sayfa-basligi .bi {
+    color: var(--marka);
 }
 
 .karsilama {
-    background-color: #e3f1f6;
-    border-left: 5px solid var(--marka);
-    border-radius: 8px;
-    padding: 2rem;
-    margin-bottom: 1.5rem;
+    background: linear-gradient(90deg, rgba(15, 34, 64, .35), rgba(15, 34, 64, 0) 55%), url("../img/erciyes_afis.jpg") center / cover no-repeat;
+    background-color: var(--marka);
+    border-radius: 18px;
+    box-shadow: 0 6px 20px rgba(15, 34, 64, .18);
+    color: #fff;
+    aspect-ratio: 16 / 9;
+    padding: 3rem 2.5rem;
+    margin-bottom: 2rem;
+    display: flex;
+    align-items: center;
+}
+
+.karsilama .metin {
+    max-width: 520px;
 }
 
 .karsilama h1 {
-    color: var(--marka-koyu);
-    font-weight: 600;
+    font-weight: 700;
+    text-shadow: 0 2px 6px rgba(15, 34, 64, .35);
+}
+
+.karsilama .lead {
+    color: #e6f0ff;
+}
+
+.karsilama .ust-yazi {
+    display: inline-block;
+    background-color: rgba(255, 255, 255, .15);
+    border-radius: 50rem;
+    font-size: .85rem;
+    padding: .25rem .8rem;
+    margin-bottom: .8rem;
+}
+
+.giris-kutusu {
+    border-top: 4px solid var(--marka);
+}
+
+.giris-kutusu .logo {
+    width: 64px;
+    height: 64px;
+}
+
+.zirve-ayrac {
+    height: 10px;
+    margin: 1.5rem 0;
+    border-bottom: 2px solid var(--sis);
+    background: conic-gradient(from 135deg at 50% 0, var(--sis) 90deg, transparent 0) 0 0 / 40px 10px repeat-x;
 }
 
 .hayvan-foto {
     width: 100%;
     height: 180px;
     object-fit: cover;
-    border-radius: 6px;
+    border-radius: 10px;
 }
 
 .hayvan-foto-buyuk {
     width: 100%;
     max-height: 320px;
     object-fit: cover;
-    border-radius: 8px;
+    border-radius: 14px;
 }
 
 .foto-yok {
     height: 180px;
-    border-radius: 6px;
-    background-color: #e9eef2;
-    color: #9aa9b5;
+    border-radius: 10px;
+    background-color: var(--buz);
+    color: #8fb3df;
     font-size: 3.5rem;
     display: flex;
     align-items: center;
@@ -110,28 +252,74 @@ body > .container {
 }
 
 .istatistik {
-    background-color: #fff;
-    border: 1px solid #e1e8ed;
-    border-radius: 8px;
     padding: 1rem;
     text-align: center;
     margin-bottom: 1rem;
+    border-bottom: 3px solid var(--marka);
+}
+
+.istatistik .bi {
+    color: var(--bakir);
+    font-size: 1.3rem;
 }
 
 .istatistik .sayi {
-    font-size: 1.8rem;
-    font-weight: 600;
+    font-size: 1.9rem;
+    font-weight: 700;
     color: var(--marka);
 }
 
 .istatistik .baslik {
-    color: #6c7a86;
+    color: #5d6f85;
     font-size: .9rem;
 }
 
+.table {
+    --bs-table-bg: transparent;
+    --bs-table-hover-bg: var(--buz);
+}
+
 .table thead th {
-    color: var(--marka-koyu);
+    color: var(--lacivert);
+    background-color: var(--buz);
+    border-bottom: 2px solid var(--sis);
+    font-weight: 600;
     white-space: nowrap;
+}
+
+.badge {
+    border-radius: 50rem;
+    font-weight: 500;
+    padding: .38em .7em;
+}
+
+.badge.text-bg-light {
+    background-color: var(--buz) !important;
+    color: var(--lacivert) !important;
+    border-color: var(--sis) !important;
+}
+
+.form-control,
+.form-select {
+    border-color: #c8d8ec;
+    border-radius: 8px;
+}
+
+.form-control:focus,
+.form-select:focus,
+.form-check-input:focus {
+    border-color: var(--marka);
+    box-shadow: 0 0 0 .2rem rgba(16, 111, 253, .18);
+}
+
+.form-check-input:checked {
+    background-color: var(--marka);
+    border-color: var(--marka);
+}
+
+.form-label {
+    color: var(--lacivert-acik);
+    font-weight: 500;
 }
 
 .validation-summary-valid {
@@ -146,4 +334,64 @@ body > .container {
 
 .input-validation-error {
     border-color: #c0392b;
+}
+
+.alt-bilgi {
+    background-color: var(--lacivert);
+    color: #c3d3e8;
+    position: relative;
+    margin-top: 3rem;
+}
+
+.alt-bilgi::before {
+    content: "";
+    position: absolute;
+    top: -12px;
+    left: 0;
+    right: 0;
+    height: 12px;
+    background: conic-gradient(from 135deg at 50% 0, var(--lacivert) 90deg, transparent 0) 0 0 / 24px 12px repeat-x;
+}
+
+.alt-bilgi h6 {
+    color: #fff;
+    font-weight: 600;
+}
+
+.alt-bilgi a {
+    color: #fff;
+    text-decoration: none;
+}
+
+.alt-bilgi a:hover {
+    color: #bcd8ff;
+}
+
+.alt-bilgi .slogan {
+    color: #e9b98f;
+    font-style: italic;
+}
+
+.alt-bilgi .alt-cizgi {
+    border-top: 1px solid rgba(255, 255, 255, .12);
+    color: #8ea6c4;
+}
+
+@media (max-width: 767.98px) {
+    .karsilama {
+        background: url("../img/erciyes_afis.jpg") center top / 100% auto no-repeat;
+        background-color: var(--lacivert);
+        aspect-ratio: auto;
+        min-height: 0;
+        padding: calc(56.25% + 1.25rem) 1.25rem 2rem;
+        text-align: center;
+    }
+
+    .karsilama .metin {
+        max-width: none;
+    }
+
+    .sayfa-basligi {
+        font-size: 1.4rem;
+    }
 }

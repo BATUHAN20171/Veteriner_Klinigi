@@ -7,19 +7,23 @@
 }
 
 <div class="karsilama">
-    <div class="row align-items-center">
-        <div class="col-md-8">
-            <h1 class="h2">@(Model.klinik?.ad ?? "Kayseri Hayvan Hastanesi")</h1>
-            <p class="lead mb-0">Evcil dostlarınızın muayene, aşı ve tedavi randevularını buradan kolayca alabilir, aşı takvimlerini takip edebilirsiniz.</p>
-        </div>
-        <div class="col-md-4 text-md-end mt-3 mt-md-0">
+    <div class="metin">
+        <span class="ust-yazi"><i class="bi bi-geo-alt-fill"></i> Kocasinan / Kayseri</span>
+        <h1 class="display-6">@(Model.klinik?.ad ?? "Kayseri Hayvan Hastanesi")</h1>
+        <p class="lead">Erciyes'in eteklerinde evcil dostlarınız için muayene, aşı ve tedavi. Randevunuzu buradan kolayca alabilir, aşı takvimini takip edebilirsiniz.</p>
+        <div class="d-flex flex-wrap gap-2 justify-content-center justify-content-md-start">
             @if (!veteriner_mi)
             {
-                <a class="btn btn-marka btn-lg" asp-controller="Randevu" asp-action="Ekle"><i class="bi bi-calendar-plus"></i> Randevu Al</a>
+                <a class="btn btn-kar btn-lg" asp-controller="Randevu" asp-action="Ekle"><i class="bi bi-calendar-plus"></i> Randevu Al</a>
             }
             else
             {
-                <a class="btn btn-marka btn-lg" asp-controller="Randevu" asp-action="Index"><i class="bi bi-calendar-check"></i> Randevularım</a>
+                <a class="btn btn-kar btn-lg" asp-controller="Randevu" asp-action="Index"><i class="bi bi-calendar-check"></i> Randevularım</a>
+            }
+            @if (!oturum_açık)
+            {
+                <a class="btn btn-cizgili btn-lg" asp-controller="Hesap" asp-action="Giriş"><i class="bi bi-box-arrow-in-right"></i> Giriş Yap</a>
+                <a class="btn btn-cizgili btn-lg" asp-controller="Hesap" asp-action="Kayıt"><i class="bi bi-person-plus"></i> Kayıt Ol</a>
             }
         </div>
     </div>
@@ -30,24 +34,28 @@
     <div class="row">
         <div class="col-sm-6 col-lg-3">
             <div class="istatistik">
+                <i class="bi bi-heart"></i>
                 <div class="sayi">@Model.hayvan_sayısı</div>
                 <div class="baslik">@(personel_mi ? "Kayıtlı Hayvan" : "Hayvanım")</div>
             </div>
         </div>
         <div class="col-sm-6 col-lg-3">
             <div class="istatistik">
+                <i class="bi bi-hourglass-split"></i>
                 <div class="sayi">@Model.bekleyen_randevu_sayısı</div>
                 <div class="baslik">Bekleyen Randevu</div>
             </div>
         </div>
         <div class="col-sm-6 col-lg-3">
             <div class="istatistik">
+                <i class="bi bi-calendar-event"></i>
                 <div class="sayi">@Model.yaklaşan_randevular.Count</div>
                 <div class="baslik">Yaklaşan Randevu</div>
             </div>
         </div>
         <div class="col-sm-6 col-lg-3">
             <div class="istatistik">
+                <i class="bi bi-shield-plus"></i>
                 <div class="sayi">@Model.yaklaşan_aşılar.Count</div>
                 <div class="baslik">Yaklaşan Aşı</div>
             </div>
@@ -123,6 +131,8 @@
             </div>
         </div>
     </div>
+
+    <div class="zirve-ayrac"></div>
 }
 
 <div class="row">
@@ -194,7 +204,7 @@
                     @foreach (var hizmet in Model.hizmetler)
                     {
                         <div class="col-md-6">
-                            <div class="border rounded p-3 h-100 bg-white">
+                            <div class="kucuk-kart h-100">
                                 <h6 class="text-marka mb-1">@hizmet.ad</h6>
                                 @if (!string.IsNullOrWhiteSpace(hizmet.açıklama))
                                 {
@@ -222,7 +232,7 @@
         @foreach (var veteriner in Model.veterinerler)
         {
             <div class="col-md-6 col-lg-4">
-                <div class="border rounded p-3 h-100 bg-white">
+                <div class="kucuk-kart h-100">
                     <h6 class="mb-1">
                         <a asp-controller="Veteriner" asp-action="Detay" asp-route-id="@veteriner.id" class="text-decoration-none">@veteriner.tam_ad</a>
                     </h6>

@@ -5,8 +5,9 @@
 
 <div class="row justify-content-center">
     <div class="col-md-6 col-lg-5">
-        <div class="kart">
-            <h1 class="h4 mb-3 text-marka"><i class="bi bi-box-arrow-in-right"></i> Giriş Yap</h1>
+        <div class="kart giris-kutusu">
+            <div class="text-center mb-2"><img src="~/img/logo.png" alt="Logo" class="logo" /></div>
+            <h1 class="h4 mb-3 sayfa-basligi"><i class="bi bi-box-arrow-in-right"></i> Giriş Yap</h1>
             <form asp-controller="Hesap" asp-action="Giriş" method="post">
                 <input type="hidden" name="dönüş_adresi" value="@ViewBag.dönüş_adresi" />
                 <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>

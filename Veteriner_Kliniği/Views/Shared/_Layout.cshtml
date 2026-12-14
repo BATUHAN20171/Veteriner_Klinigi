@@ -18,10 +18,10 @@
 </head>
 <body>
     <header>
-        <nav class="navbar navbar-expand-lg navbar-dark bg-marka mb-4">
+        <nav class="navbar navbar-expand-lg navbar-dark ust-menu mb-4">
             <div class="container">
                 <a class="navbar-brand fw-semibold" asp-controller="Anasayfa" asp-action="Index">
-                    <img src="~/img/logo.png" alt="Logo" width="32" height="32" class="rounded me-1 align-text-top" /> Kayseri Hayvan Hastanesi
+                    <img src="~/img/logo.png" alt="Logo" width="36" height="36" class="me-2" /> Kayseri Hayvan Hastanesi
                 </a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#ana_menu" aria-controls="ana_menu" aria-expanded="false" aria-label="Menüyü aç">
                     <span class="navbar-toggler-icon"></span>
@@ -114,9 +114,33 @@
         </main>
     </div>
 
-    <footer class="border-top py-3 mt-4 text-muted bg-white">
-        <div class="container small">
-            © 2026 Kayseri Hayvan Hastanesi
+    <footer class="alt-bilgi pt-4">
+        <div class="container">
+            <div class="row g-4 pb-3">
+                <div class="col-md-5">
+                    <h6><img src="~/img/logo.png" alt="Logo" width="28" height="28" class="me-1 bg-white rounded" /> Kayseri Hayvan Hastanesi</h6>
+                    <p class="slogan mb-1">Erciyes'in eteklerinde, dostlarınız emin ellerde.</p>
+                    <p class="small mb-0">Kedi, köpek ve egzotik hayvanlar için muayene, aşı ve tedavi.</p>
+                </div>
+                <div class="col-sm-6 col-md-4">
+                    <h6>İletişim</h6>
+                    <div class="small"><i class="bi bi-geo-alt"></i> Sahabiye Mah. Ahmet Paşa Cad. No:12 Kocasinan/Kayseri</div>
+                    <div class="small"><i class="bi bi-telephone"></i> 0352 555 12 34</div>
+                    <div class="small"><i class="bi bi-envelope"></i> iletisim@kayserihayvan.com</div>
+                </div>
+                <div class="col-sm-6 col-md-3">
+                    <h6>Bağlantılar</h6>
+                    <div class="small"><a asp-controller="Anasayfa" asp-action="Index">Ana Sayfa</a></div>
+                    <div class="small"><a asp-controller="Veteriner" asp-action="Index">Veterinerlerimiz</a></div>
+                    @if (!veteriner_mi)
+                    {
+                        <div class="small"><a asp-controller="Randevu" asp-action="Ekle">Randevu Al</a></div>
+                    }
+                </div>
+            </div>
+            <div class="alt-cizgi small py-3">
+                © 2026 Kayseri Hayvan Hastanesi
+            </div>
         </div>
     </footer>
 
