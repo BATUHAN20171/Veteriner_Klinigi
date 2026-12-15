@@ -88,7 +88,7 @@
                 </div>
                 <div class="mb-3 col-md-4">
                     <label asp-for="ölçülen_kilo" class="form-label"></label>
-                    <input asp-for="ölçülen_kilo" class="form-control" type="number" step="0.01" />
+                    <input asp-for="ölçülen_kilo" class="form-control ondalik" type="text" inputmode="decimal" />
                     <span asp-validation-for="ölçülen_kilo" class="text-danger small"></span>
                     <div class="form-text">Girilirse hayvanın kayıtlı kilosu da güncellenir.</div>
                 </div>

@@ -196,6 +196,13 @@ $(document).ready(function () {
         fotoğraf_önizle(this);
     });
 
+    $(".ondalik").on("input", function () {
+        var yazi = $(this).val();
+        if (yazi.indexOf(",") != -1) {
+            $(this).val(yazi.replace(",", "."));
+        }
+    });
+
     $("#anahtar_kopyala").on("click", function () {
         anahtarı_kopyala();
     });
