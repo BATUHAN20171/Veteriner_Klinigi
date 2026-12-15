@@ -37,29 +37,44 @@ public class KullanıcıController : Controller
             .Join(_context.Roles, ur => ur.RoleId, r => r.Id, (ur, r) => new { ur.UserId, r.Name })
             .ToListAsync();
 
-        var satırlar = new List<Kullanıcı_Satırı>();
+        List<Kullanıcı_Satırı> satırlar = new List<Kullanıcı_Satırı>();
         foreach (var kullanıcı in kullanıcılar)
         {
             var kullanıcı_rolü = roller.FirstOrDefault(r => r.UserId == kullanıcı.Id);
+
+            string rol_adı = "";
+            if (kullanıcı_rolü != null && kullanıcı_rolü.Name != null)
+            {
+                rol_adı = kullanıcı_rolü.Name;
+            }
+
             satırlar.Add(new Kullanıcı_Satırı
             {
                 id = kullanıcı.Id,
                 ad_soyad = kullanıcı.tam_ad,
                 e_posta = kullanıcı.Email ?? "",
                 telefon = kullanıcı.PhoneNumber,
-                rol = kullanıcı_rolü?.Name ?? "",
+                rol = rol_adı,
                 kayıt_tarihi = kullanıcı.kayıt_tarihi,
                 hayvan_sayısı = kullanıcı.evcil_hayvanlar.Count
             });
         }
 
+
         if (!string.IsNullOrWhiteSpace(ara))
         {
-            var aranan = ara.Trim();
-            satırlar = satırlar
-                .Where(s => Biçim.türkçe.CompareInfo.IndexOf(s.ad_soyad, aranan, CompareOptions.IgnoreCase) >= 0
-                    || Biçim.türkçe.CompareInfo.IndexOf(s.e_posta, aranan, CompareOptions.IgnoreCase) >= 0)
-                .ToList();
+            string aranan = ara.Trim();
+            List<Kullanıcı_Satırı> liste = new List<Kullanıcı_Satırı>();
+            foreach (var satır in satırlar)
+            {
+                bool adında_var = Biçim.türkçe.CompareInfo.IndexOf(satır.ad_soyad, aranan, CompareOptions.IgnoreCase) >= 0;
+                bool epostada_var = Biçim.türkçe.CompareInfo.IndexOf(satır.e_posta, aranan, CompareOptions.IgnoreCase) >= 0;
+                if (adında_var || epostada_var)
+                {
+                    liste.Add(satır);
+                }
+            }
+            satırlar = liste;
         }
 
         if (!string.IsNullOrWhiteSpace(rol))

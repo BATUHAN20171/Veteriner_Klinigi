@@ -1,53 +1,40 @@
 # Veteriner Kliniği Randevu ve Hasta Takip Sistemi
 
-- **Öğrenci No:** B241210061
-- **Ad Soyad:** Batuhan Özkan
-- **Ders Grubu:** 1B
-- **GitHub:** https://github.com/BATUHAN20171/Veteriner_Klinigi
+- Öğrenci No: B241210061
+- Ad Soyad: Batuhan Özkan
+- Ders Grubu: 1B
+- GitHub: https://github.com/BATUHAN20171/Veteriner_Klinigi
 
-Web Programlama dersi (2026-2027 Güz) dönem projesi raporudur.
+Web Programlama dersi (2026-2027 Güz) dönem projesi raporu.
 
-## İçindekiler
+## Giriş
 
-1. [Giriş](#1-giriş)
-2. [Kullanılan Teknolojiler](#2-kullanılan-teknolojiler)
-3. [Proje Yapısı](#3-proje-yapısı)
-4. [Veritabanı Modeli (ER Diyagramı)](#4-veritabanı-modeli-er-diyagramı)
-5. [Roller ve Yetkiler](#5-roller-ve-yetkiler)
-6. [Önemli İş Kuralları](#6-önemli-iş-kuralları)
-7. [Kurulum ve Çalıştırma](#7-kurulum-ve-çalıştırma)
-8. [Ekran Görüntüleri](#8-ekran-görüntüleri)
-9. [REST API](#9-rest-api)
-10. [MCP Sunucusu](#10-mcp-sunucusu)
+Bu projede bir veteriner kliniği ("Kayseri Hayvan Hastanesi") için randevu ve hasta takip sistemi yaptım. Uygulama ASP.NET Core MVC ile yazıldı. Sistemde üç tür kullanıcı var:
 
-## 1. Giriş
+- Hayvan sahibi (Üye): siteye kayıt olur, evcil hayvanlarını ekler (tür, ırk, doğum tarihi, kilo, istenirse fotoğraf), aşı kayıtlarını tutar, hizmet/hayvan/veteriner seçip randevu talebi oluşturur.
+- Veteriner: kendi müsaitlik saatlerini girer, gelen randevuları onaylar ya da reddeder, randevu saati geçince muayene notu yazar. Not girilince randevu "Tamamlandı" olur.
+- Yönetici (Admin): hizmetleri, uzmanlıkları, veterinerleri, klinik bilgilerini ve çalışma saatlerini, kullanıcıları yönetir. Yönetim panelinde hizmet ve veteriner bazında randevu sayısı ve ciro raporu görür.
 
-Bu projede tek bir veteriner kliniği ("Kayseri Hayvan Hastanesi") için bir randevu ve hasta takip sistemi geliştirdim. Uygulama ASP.NET Core MVC ile yazıldı ve üç tür kullanıcıya hizmet veriyor:
+Randevu alınırken klinik çalışma saatleri, veterinerin o günkü müsaitliği, veterinerin o hizmeti verip vermediği ve hizmet süresi kontrol ediliyor. Uygun olmayan saat seçilirse nedeni ekrana yazılıyor. Randevu formundaki boş saatler REST API'den jQuery ile çekilip düğme olarak gösteriliyor.
 
-- **Hayvan sahibi (Üye):** Siteye kayıt olur, evcil hayvanlarını (tür, ırk, doğum tarihi, kilo, isteğe bağlı fotoğraf) ekler, aşı kayıtlarını tutar ve hizmet, hayvan ve veteriner seçerek randevu talebi oluşturur.
-- **Veteriner:** Kendi müsaitlik saatlerini girer, kendisine gelen randevu taleplerini onaylar ya da reddeder, randevu saati geldikten sonra muayene notu yazar. Not girilince randevu "Tamamlandı" olur.
-- **Yönetici (Admin):** Hizmetleri, uzmanlık alanlarını, veterinerleri, klinik bilgilerini ve çalışma saatlerini, kullanıcıları ve bütün kayıtları yönetir. Yönetim panelinde hizmet ve veteriner bazında randevu sayısı ve ciro raporlarını görür.
+Bunlardan başka projede iki arayüz daha var:
 
-Randevu alınırken sistem; klinik çalışma saatlerini, veterinerin o günkü müsaitliğini, veterinerin o hizmeti verip vermediğini ve hizmet süresini hesaba katarak çakışmaları kontrol eder. Uygun olmayan bir saat seçilirse kullanıcıya nedenini açıklayan bir mesaj gösterilir. Uygun saatler randevu formunda REST API'den jQuery ile çekilip düğme olarak listelenir.
+- REST API (`/api/...`): hizmet, veteriner, hayvan, aşı, randevu ve rapor uçları. Veriler DTO olarak dönüyor, filtreleme LINQ ile yapılıyor.
+- MCP sunucusu (`/mcp`): MCP destekleyen bir istemciden (ör. VS Code) çağrılabilen araçlar. Örneğin kullanıcı istemciye "Pamuk'un bir sonraki aşısı ne zaman?" diye sorduğunda cevap `asi_takvimi` aracıyla bu uygulamadan geliyor.
 
-Projede ayrıca iki dış arayüz var:
+MVC sayfaları, API ve MCP araçları aynı servis sınıflarını kullanıyor, yani iş kurallarını bir kere yazdım.
 
-- **REST API (`/api/...`):** Hizmet, veteriner, hayvan, aşı, randevu ve rapor uçları. Veriler DTO olarak döner, filtreleme LINQ ile yapılır.
-- **MCP sunucusu (`/mcp`):** Bir yapay zekâ asistanının çağırabileceği araçlar sunar. Örneğin hayvan sahibi asistana "Pamuk'un bir sonraki aşısı ne zaman?" diye sorduğunda asistan cevabı `asi_takvimi` aracıyla doğrudan bu uygulamadan alır. MCP araçları, MVC sayfaları ve REST API aynı servis katmanını kullandığı için iş kuralları tek yerde yazılıdır.
+## Kullanılan Teknolojiler
 
-## 2. Kullanılan Teknolojiler
+- C#, ASP.NET Core MVC (.NET 10)
+- SQLite, Entity Framework Core 10 (Code First, migration), LINQ
+- ASP.NET Core Identity (rol tabanlı yetkilendirme)
+- ASP.NET Core Web API (`[ApiController]`, DTO'lar)
+- ModelContextProtocol.AspNetCore 2.4.0 (Streamable HTTP) ile MCP sunucusu
+- Razor görünümleri, Bootstrap 5, Bootstrap Icons, HTML5, CSS3, JavaScript, jQuery
+- Doğrulama için Data Annotations (sunucu tarafı) ve jQuery Validation + Unobtrusive (istemci tarafı)
 
-| Alan | Teknoloji |
-|---|---|
-| Dil ve çatı | C#, ASP.NET Core MVC (.NET 10) |
-| Veritabanı | SQLite, Entity Framework Core 10 (Code First, Migration), LINQ |
-| Kimlik ve yetki | ASP.NET Core Identity (rol tabanlı yetkilendirme) |
-| API | ASP.NET Core Web API (`[ApiController]`, DTO'lar) |
-| MCP | ModelContextProtocol.AspNetCore 2.4.0 (Streamable HTTP) |
-| Ön yüz | Razor görünümleri, Bootstrap 5, Bootstrap Icons, HTML5, CSS3, JavaScript, jQuery |
-| Doğrulama | Data Annotations (sunucu tarafı), jQuery Validation + Unobtrusive (istemci tarafı) |
-
-## 3. Proje Yapısı
+## Proje Yapısı
 
 ```text
 Veteriner_Klinigi/
@@ -57,8 +44,8 @@ Veteriner_Klinigi/
 └── Veteriner_Kliniği/
     ├── Controllers/             MVC denetleyicileri (11 adet)
     │   └── Api/                 REST API denetleyicileri
-    ├── Doğrulama/               özel doğrulama özniteliği (Gelecek_Tarih_Olamaz)
-    ├── Dto/                     API ve MCP için veri aktarım nesneleri
+    ├── Doğrulama/               Gelecek_Tarih_Olamaz özniteliği
+    ├── Dto/                     API ve MCP için DTO'lar
     ├── Görünüm_Modelleri/       form ve sayfa modelleri
     ├── Mcp/                     MCP araçları (Klinik_Araçları)
     ├── Models/                  varlık sınıfları
@@ -71,11 +58,11 @@ Veteriner_Klinigi/
     └── Program.cs
 ```
 
-Katmanlar şöyle çalışıyor: denetleyiciler (MVC ve API) ile MCP araçları doğrudan veritabanına yazmaz, `Servisler` klasöründeki sınıfları çağırır. Örneğin randevu çakışma kontrolü yalnız `Randevu_Servisi` içinde yazılıdır; randevu formdan, API'den ya da MCP'den alınsa da aynı kurallar uygulanır. Servisler sonucu `Sonuç<T>` nesnesiyle döner (Başarılı, Geçersiz, Bulunamadı, Çakışma, Yetkisiz). MVC tarafı bunu ekranda mesaja, API tarafı da HTTP durum koduna çevirir.
+Denetleyiciler (MVC ve API) ve MCP araçları veritabanına doğrudan yazmıyor, `Servisler` klasöründeki sınıfları çağırıyor. Mesela randevu çakışma kontrolü sadece `Randevu_Servisi` içinde var; randevu formdan da API'den de MCP'den de alınsa aynı kontrol çalışıyor. Servisler sonucu `Sonuç<T>` ile döndürüyor (Başarılı, Geçersiz, Bulunamadı, Çakışma, Yetkisiz). MVC tarafı bunu ekrana mesaj olarak, API tarafı HTTP durum kodu olarak veriyor.
 
-## 4. Veritabanı Modeli (ER Diyagramı)
+## Veritabanı (ER Diyagramı)
 
-Veritabanı EF Core Code First ile oluşturuldu (migration: `İlk_Kurulum`). Diyagramın her ortamda düzgün çizilmesi için içinde Türkçe karakter kullanmadım; gerçek sınıf ve tablo adları diyagramın altındaki tabloda yazılı.
+Veritabanını EF Core Code First ile oluşturdum (migration adı `İlk_Kurulum`). Diyagram her yerde düzgün çizilsin diye içinde Türkçe karakter kullanmadım, gerçek sınıf ve tablo adları alttaki tabloda.
 
 ```mermaid
 erDiagram
@@ -225,47 +212,45 @@ erDiagram
 | `Klinik` | `klinikler` | `ad`, `adres`, `telefon`, `e_posta` |
 | `Çalışma_Saati` | `çalışma_saatleri` | `gün`, `açık_mı`, `açılış`, `kapanış` (her gün için bir kayıt) |
 
-Model ile ilgili bazı notlar:
+Model ile ilgili notlar:
 
-- `Gün` bir enum'dur (Pazartesi = 1 … Pazar = 7) ve veritabanında sayı olarak tutulur. `Randevu.durum` ise `Randevu_Durumu` enum'udur (Bekliyor, Onaylandı, Reddedildi, Tamamlandı, İptal) ve metin olarak saklanır.
-- Randevudaki `süre_dakika` ve `ücret`, randevu alındığı andaki hizmetten kopyalanır. Böylece hizmetin ücreti sonradan değişse de eski randevuların ücreti ve ciro raporu bozulmaz.
-- Randevu ile Hizmet ve Randevu ile Veteriner ilişkileri `Restrict` silme davranışındadır: randevusu olan bir hizmet ya da veteriner silinemez. Diğer ilişkiler `Cascade`'dir (örneğin bir hayvan silinince aşı kayıtları ve randevuları da silinir).
-- `Hizmet.ad`, `Uzmanlık.ad`, `Veteriner.kullanıcı_id` ve `Çalışma_Saati(klinik_id, gün)` alanlarında benzersiz indeks vardır.
-- SQLite `decimal` türünü desteklemediği için para ve kilo alanları veritabanında `double` olarak saklanır (`HasConversion<double>()`).
-- MCP anahtarının kendisi saklanmaz, yalnız SHA-256 özeti `mcp_anahtar_özeti` alanında tutulur.
+- `Gün` bir enum (Pazartesi = 1 ... Pazar = 7), veritabanında sayı olarak duruyor. `Randevu.durum` da `Randevu_Durumu` enum'u (Bekliyor, Onaylandı, Reddedildi, Tamamlandı, İptal), bu metin olarak saklanıyor.
+- Randevudaki `süre_dakika` ve `ücret` randevu alındığı anda hizmetten kopyalanıyor. Hizmetin ücreti sonra değişirse eski randevular ve ciro raporu etkilenmiyor.
+- Randevu-Hizmet ve Randevu-Veteriner ilişkileri `Restrict`, yani randevusu olan hizmet ya da veteriner silinemiyor. Diğer ilişkiler `Cascade` (hayvan silinince aşı kayıtları ve randevuları da siliniyor).
+- `Hizmet.ad`, `Uzmanlık.ad`, `Veteriner.kullanıcı_id` ve `Çalışma_Saati(klinik_id, gün)` için benzersiz indeks var.
+- SQLite `decimal` desteklemediği için para ve kilo alanlarını `HasConversion<double>()` ile `double` olarak sakladım.
+- MCP anahtarının kendisi saklanmıyor, sadece SHA-256 özeti `mcp_anahtar_özeti` alanında tutuluyor.
 
-## 5. Roller ve Yetkiler
+## Roller ve Yetkiler
 
-Sistemde üç rol var: **Admin**, **Veteriner** ve **Üye**. Yeni kayıt olan herkes Üye rolünü alır. Veteriner hesaplarını yönetici, veteriner formundan giriş e-postası ve şifre vererek oluşturur.
+Üç rol var: Admin, Veteriner ve Üye. Siteye kayıt olan herkes Üye oluyor. Veteriner hesaplarını yönetici, veteriner formunda giriş e-postası ve şifre vererek açıyor.
 
 | İşlem | Üye | Veteriner | Admin |
 |---|---|---|---|
-| Anasayfa, veteriner listesi ve veteriner detayı (giriş yapmadan da açılır) | ✓ | ✓ | ✓ |
-| Evcil hayvan ekleme, düzenleme, silme | Yalnız kendi hayvanları | – | Bütün hayvanlar |
-| Hayvanları görme | Yalnız kendi hayvanları | Kendi randevularındaki hayvanlar | Hepsi |
+| Anasayfa, veteriner listesi ve detayı (giriş yapmadan da açılır) | Evet | Evet | Evet |
+| Evcil hayvan ekleme, düzenleme, silme | Kendi hayvanları | Yok | Bütün hayvanlar |
+| Hayvanları görme | Kendi hayvanları | Kendi randevularındaki hayvanlar | Hepsi |
 | Aşı kaydı ekleme, düzenleme, silme | Kendi hayvanları için | Randevusundaki hayvanlar için | Hepsi |
-| Randevu talebi oluşturma, değiştirme, iptal | Kendi hayvanları için | – | ✓ |
-| Randevu onaylama ve reddetme | – | Yalnız kendi randevuları | Hepsi |
-| Muayene notu girme | – | Yalnız kendi randevuları | ✓ |
-| Müsaitlik saatleri | – | Yalnız kendi saatleri | Bütün veterinerler |
-| Hizmet, uzmanlık, veteriner, klinik ve kullanıcı yönetimi | – | – | ✓ |
-| Yönetim paneli ve raporlar | – | – | ✓ |
-| MCP anahtarı üretme (Profil) | ✓ | ✓ | ✓ |
+| Randevu talebi oluşturma, değiştirme, iptal | Kendi hayvanları için | Yok | Evet |
+| Randevu onaylama ve reddetme | Yok | Kendi randevuları | Hepsi |
+| Muayene notu girme | Yok | Kendi randevuları | Evet |
+| Müsaitlik saatleri | Yok | Kendi saatleri | Bütün veterinerler |
+| Hizmet, uzmanlık, veteriner, klinik, kullanıcı yönetimi | Yok | Yok | Evet |
+| Yönetim paneli ve raporlar | Yok | Yok | Evet |
+| MCP anahtarı üretme (Profil) | Evet | Evet | Evet |
 
-Yetkilendirme iki katmanda yapılıyor:
+Yetki kontrolü iki yerde yapılıyor:
 
-1. **Rol kontrolü:** Denetleyicilerde `[Authorize]` ve `[Authorize(Roles = ...)]` öznitelikleri var. Yetkisi olmayan kullanıcı MVC'de "Erişim Engellendi" sayfasına yönlenir, API'de `403` alır. Giriş yapmamış kullanıcı MVC'de giriş sayfasına yönlenir, API'de `401` alır.
-2. **Kayıt sahipliği kontrolü:** `Erişim_Servisi` her sorguyu kullanıcının rolüne göre süzer. Admin her şeyi görür, veteriner yalnız kendi randevularını ve o randevulardaki hayvanları görür, üye yalnız kendi kayıtlarını görür. Bu yüzden bir üye adres çubuğunda id değiştirerek başka birinin hayvanını, randevusunu ya da aşı kaydını açmaya çalışırsa kayıt "bulunamadı" (`404`) olarak döner. Böylece başka bir kaydın var olup olmadığı da belli olmaz.
+1. Rol kontrolü: denetleyicilerde `[Authorize]` ve `[Authorize(Roles = ...)]` var. Yetkisi olmayan kullanıcı MVC'de "Erişim Engellendi" sayfasına gidiyor, API'de `403` alıyor. Giriş yapmamış kullanıcı MVC'de giriş sayfasına yönleniyor, API'de `401` alıyor.
+2. Kayıt sahipliği: `Erişim_Servisi` sorguları kullanıcının rolüne göre süzüyor. Admin her şeyi, veteriner kendi randevularını ve o randevulardaki hayvanları, üye sadece kendi kayıtlarını görüyor. Bir üye adres çubuğunda id değiştirip başkasının hayvanını, randevusunu ya da aşı kaydını açmaya çalışırsa "bulunamadı" (`404`) alıyor. Böylece öyle bir kaydın olup olmadığı da anlaşılmıyor.
 
-Örnek: Ayşe, Mehmet'in köpeği Karabaş'ın (id = 3) kaydını API'den istediğinde:
-
-İstek (Üye Ayşe hesabıyla):
+Örnek: Ayşe (Üye) API'den Mehmet'in köpeği Karabaş'ı (id = 3) isterse:
 
 ```http
 GET /api/hayvanlar/3
 ```
 
-Yanıt: `404 Not Found`
+Yanıt `404 Not Found`:
 
 ```json
 {
@@ -273,45 +258,41 @@ Yanıt: `404 Not Found`
 }
 ```
 
-## 6. Önemli İş Kuralları
+## Önemli İş Kuralları
 
-**Randevu**
+Randevu:
 
-- Randevu her zaman "Bekliyor" durumunda oluşur. Veteriner ya da yönetici onaylar veya reddeder; reddederken neden yazmak zorunludur.
-- Randevu saatleri 15 dakikalık adımlarla seçilir. Bitiş saati, hizmetin süresi eklenerek hesaplanır.
-- Bir saat şu durumlarda kabul edilmez ve kullanıcıya nedeni gösterilir:
-  - geçmiş bir tarih ya da saat seçilmişse,
-  - klinik o gün kapalıysa ya da hizmet klinik kapanmadan bitmiyorsa,
+- Randevu her zaman "Bekliyor" olarak oluşuyor. Veteriner ya da yönetici onaylıyor veya reddediyor, reddederken neden yazmak zorunlu.
+- Saatler 15 dakikalık adımlarla seçiliyor. Bitiş saati hizmet süresi eklenerek bulunuyor.
+- Şu durumlarda saat kabul edilmiyor ve nedeni gösteriliyor:
+  - geçmiş bir tarih/saat seçildiyse,
+  - klinik o gün kapalıysa ya da hizmet kapanıştan önce bitmiyorsa,
   - seçilen veteriner o hizmeti vermiyorsa,
-  - veteriner o gün çalışmıyorsa ya da hizmet süresi müsaitlik aralığına sığmıyorsa,
-  - veterinerin aynı saatlere denk gelen bekleyen ya da onaylı başka bir randevusu varsa (hizmet süresi hesaba katılır),
-  - aynı hayvanın aynı saatlerde başka bir randevusu varsa.
-- Üye, ileri tarihli bekleyen ya da onaylı randevusunu değiştirebilir; değişiklikten sonra randevu yeniden onay bekler. Saati geçmemiş randevular iptal edilebilir.
-- Muayene notu yalnız onaylı ve saati gelmiş randevuya girilir. Not kaydedilince randevu "Tamamlandı" olur. Ciro raporunda yalnız tamamlanan randevuların ücreti toplanır.
+  - veteriner o gün çalışmıyorsa ya da hizmet müsaitlik aralığına sığmıyorsa,
+  - veterinerin aynı saate denk gelen bekleyen ya da onaylı başka randevusu varsa (hizmet süresi de hesaba katılıyor),
+  - aynı hayvanın aynı saatlerde başka randevusu varsa.
+- Üye ileri tarihli bekleyen ya da onaylı randevusunu değiştirebiliyor, değişince randevu tekrar onay bekliyor. Saati geçmemiş randevu iptal edilebiliyor.
+- Muayene notu sadece onaylı ve saati gelmiş randevuya girilebiliyor. Not kaydedilince randevu "Tamamlandı" oluyor. Ciro raporunda sadece tamamlanan randevuların ücreti toplanıyor.
 
-**Aşı takvimi**
+Aşı takvimi - her aşı kaydının durumu sonraki doz tarihine göre hesaplanıyor:
 
-Her aşı kaydının durumu sonraki doz tarihine göre hesaplanır:
+- Tek doz: sonraki doz tarihi girilmemiş
+- Yenilendi: aynı aşı daha sonra tekrar yapılmış
+- Gecikti: sonraki doz tarihi geçmiş
+- Yaklaşıyor: sonraki doza 30 gün ya da daha az var
+- Planlandı: sonraki doza 30 günden fazla var
 
-| Durum | Anlamı |
-|---|---|
-| Tek doz | Sonraki doz tarihi girilmemiş |
-| Yenilendi | Aynı aşı daha sonra tekrar yapılmış |
-| Gecikti | Sonraki doz tarihi geçmiş |
-| Yaklaşıyor | Sonraki doza 30 gün ya da daha az kalmış |
-| Planlandı | Sonraki doza 30 günden fazla var |
+Giriş yapan kullanıcının anasayfasında yaklaşan aşılar ve yaklaşan randevular listeleniyor.
 
-Anasayfada giriş yapan kullanıcı için yaklaşan aşılar ve yaklaşan randevular listelenir.
+Doğrulama:
 
-**Doğrulama**
+- Modellerde Data Annotations ile Türkçe hata mesajları var (`Required`, `StringLength`, `Range`, `EmailAddress` vb.). Aşı ve doğum tarihine ileri tarih girilmesin diye `Gelecek_Tarih_Olamaz` diye bir öznitelik yazdım. Aşı kaydında sonraki doz tarihinin yapıldığı tarihten sonra olmasını `IValidatableObject` ile kontrol ediyorum.
+- Aynı kurallar jQuery Validation ile tarayıcıda da çalışıyor, sunucu tarafında yine kontrol ediliyor.
+- Hayvan fotoğrafı en fazla 2 MB olabiliyor, `wwwroot/yuklemeler` klasörüne kaydediliyor.
 
-- Modellerde Data Annotations ile Türkçe hata mesajları tanımlı (`Required`, `StringLength`, `Range`, `EmailAddress` vb.). Aşı ve doğum tarihi için ileri tarih girilmesini engelleyen özel bir öznitelik (`Gelecek_Tarih_Olamaz`) yazdım. Aşı kaydında sonraki doz tarihinin yapıldığı tarihten sonra olması `IValidatableObject` ile kontrol ediliyor.
-- Formlarda aynı kurallar jQuery Validation ile tarayıcıda da çalışır; sunucu tarafı kontrol her durumda tekrar yapılır.
-- Hayvan fotoğrafı en fazla 2 MB olabilir ve `wwwroot/yuklemeler` klasörüne kaydedilir.
+## Kurulum ve Çalıştırma
 
-## 7. Kurulum ve Çalıştırma
-
-Gereksinim: .NET 10 SDK.
+.NET 10 SDK gerekiyor.
 
 ```bash
 git clone https://github.com/BATUHAN20171/Veteriner_Klinigi.git
@@ -321,11 +302,11 @@ cd Veteriner_Kliniği
 dotnet run
 ```
 
-Uygulama `http://localhost:5080` adresinde açılır. Ayrı bir veritabanı kurmak gerekmez: ilk açılışta proje klasöründe `veteriner_klinigi.db` adında bir SQLite dosyası oluşur, migration otomatik uygulanır ve veritabanı boşsa örnek veriler yüklenir. Temiz veriyle başlamak için uygulama kapalıyken bu dosyayı silmek yeterli.
+Uygulama `http://localhost:5080` adresinde açılıyor. Ayrıca veritabanı kurmaya gerek yok: ilk açılışta proje klasöründe `veteriner_klinigi.db` adında SQLite dosyası oluşuyor, migration kendiliğinden uygulanıyor ve veritabanı boşsa örnek veriler ekleniyor. Temiz veriyle başlamak için uygulama kapalıyken bu dosyayı silmek yetiyor.
 
-`dotnet tool restore` komutu `dotnet-ef` aracını kurar. Migration'ı elle uygulamak isterseniz proje klasöründe `dotnet ef database update` komutu da kullanılabilir.
+`dotnet tool restore` komutu `dotnet-ef` aracını kuruyor. İstenirse migration proje klasöründe `dotnet ef database update` ile elle de uygulanabilir.
 
-**Test hesapları**
+Test hesapları:
 
 | Rol | E-posta | Şifre |
 |---|---|---|
@@ -333,55 +314,53 @@ Uygulama `http://localhost:5080` adresinde açılır. Ayrı bir veritabanı kurm
 | Veteriner | elif@kayserihayvan.com, murat@kayserihayvan.com, zeynep@kayserihayvan.com | vet123 |
 | Üye | ayse@ornek.com, mehmet@ornek.com | uye123 |
 
-**Örnek veriler:** "Kayseri Hayvan Hastanesi" (hafta içi 09:00-19:00, cumartesi 10:00-16:00, pazar kapalı); 5 hizmet (Genel Muayene, Aşı Uygulaması, Kısırlaştırma, Diş Temizliği, Tıraş ve Bakım); 4 uzmanlık alanı; 3 veteriner (Elif Yıldırım, Murat Kaya, Zeynep Arslan); 3 evcil hayvan (Ayşe'nin kedisi Pamuk ve muhabbet kuşu Limon, Mehmet'in köpeği Karabaş); 9 randevu ve 8 aşı kaydı. Örnek randevu ve aşı tarihleri, uygulamanın ilk açıldığı güne göre ayarlanır.
+Örnek veriler: "Kayseri Hayvan Hastanesi" (hafta içi 09:00-19:00, cumartesi 10:00-16:00, pazar kapalı), 5 hizmet (Genel Muayene, Aşı Uygulaması, Kısırlaştırma, Diş Temizliği, Tıraş ve Bakım), 4 uzmanlık alanı, 3 veteriner (Elif Yıldırım, Murat Kaya, Zeynep Arslan), 3 evcil hayvan (Ayşe'nin kedisi Pamuk ve muhabbet kuşu Limon, Mehmet'in köpeği Karabaş), 9 randevu ve 8 aşı kaydı. Örnek randevu ve aşı tarihleri uygulamanın ilk açıldığı güne göre ayarlanıyor.
 
-## 8. Ekran Görüntüleri
+## Ekran Görüntüleri
 
-Ekran görüntüleri `docs/ekran_goruntuleri/` klasöründedir.
+Görüntüler `docs/ekran_goruntuleri/` klasöründe:
 
-| No | Dosya | Sayfa | Hesap |
-|---|---|---|---|
-| 1 | `01_anasayfa.png` | Anasayfa (`/`) | Giriş yapmadan |
-| 2 | `02_giris.png` | Giriş sayfası (`/Hesap/Giriş`) | Giriş yapmadan |
-| 3 | `03_kayit_dogrulama.png` | Kayıt sayfası, boş gönderilince çıkan doğrulama mesajları (`/Hesap/Kayıt`) | Giriş yapmadan |
-| 4 | `04_veterinerler.png` | Veterinerlerimiz listesi, uzmanlık ve hizmet filtresi (`/Veteriner`) | Giriş yapmadan |
-| 5 | `05_veteriner_detay.png` | Veteriner detayı (`/Veteriner/Detay/1`) | Giriş yapmadan |
-| 6 | `06_uye_anasayfa.png` | Üyenin anasayfası: yaklaşan aşılar ve randevular | Ayşe |
-| 7 | `07_hayvanlarim.png` | Hayvanlarım listesi (`/Hayvan`) | Ayşe |
-| 8 | `08_hayvan_ekle.png` | Hayvan ekleme formu, fotoğraf yükleme (`/Hayvan/Ekle`) | Ayşe |
-| 9 | `09_hayvan_detay.png` | Hayvan detayı: aşı takvimi ve randevular (`/Hayvan/Detay/1`) | Ayşe |
-| 10 | `10_asi_takvimi.png` | Aşı takvimi (`/Aşı`) | Ayşe |
-| 11 | `11_randevu_al.png` | Randevu alma formu, uygun saat düğmeleri (`/Randevu/Ekle`) | Ayşe |
-| 12 | `12_randevu_cakisma.png` | Dolu bir saat seçilince çıkan çakışma uyarısı | Ayşe |
-| 13 | `13_randevularim.png` | Randevularım listesi (`/Randevu`) | Ayşe |
-| 14 | `14_erisim_engellendi.png` | Üyenin yönetim sayfasını açmaya çalışması (`/Yönetim`) | Ayşe |
-| 15 | `15_veteriner_randevular.png` | Veterinerin randevuları: onaylama ve reddetme (`/Randevu`) | Elif |
-| 16 | `16_muayene_notu.png` | Muayene notu formu (`/Randevu/Muayene/<id>`) | Elif |
-| 17 | `17_musaitlik.png` | Müsaitlik saatleri (`/Veteriner/Müsaitlik`) | Elif |
-| 18 | `18_yonetim_paneli.png` | Yönetim paneli ve raporlar (`/Yönetim`) | Admin |
-| 19 | `19_hizmetler.png` | Hizmet yönetimi (`/Hizmet`) | Admin |
-| 20 | `20_veteriner_formu.png` | Veteriner ekleme formu, hizmet ve uzmanlık seçimi (`/Veteriner/Ekle`) | Admin |
-| 21 | `21_uzmanliklar.png` | Uzmanlık alanları (`/Uzmanlık`) | Admin |
-| 22 | `22_klinik_bilgileri.png` | Klinik bilgileri ve çalışma saatleri (`/Klinik`) | Admin |
-| 23 | `23_kullanicilar.png` | Kullanıcı yönetimi ve rol değiştirme (`/Kullanıcı`) | Admin |
-| 24 | `24_profil_mcp_anahtari.png` | Profil sayfası ve MCP anahtarı üretme (`/Hesap/Profil`) | Ayşe |
-| 25 | `25_mcp_istemci.png` | MCP istemcisinden araç çağrısı (bkz. [MCP Sunucusu](#10-mcp-sunucusu)) | Ayşe'nin anahtarı |
+1. `01_anasayfa.png` - Anasayfa (`/`), giriş yapmadan
+2. `02_giris.png` - Giriş sayfası (`/Hesap/Giriş`)
+3. `03_kayit_dogrulama.png` - Kayıt sayfası, boş gönderince çıkan doğrulama mesajları (`/Hesap/Kayıt`)
+4. `04_veterinerler.png` - Veterinerlerimiz listesi, uzmanlık ve hizmet filtresi (`/Veteriner`)
+5. `05_veteriner_detay.png` - Veteriner detayı (`/Veteriner/Detay/1`)
+6. `06_uye_anasayfa.png` - Üyenin anasayfası, yaklaşan aşılar ve randevular (Ayşe)
+7. `07_hayvanlarim.png` - Hayvanlarım listesi (`/Hayvan`, Ayşe)
+8. `08_hayvan_ekle.png` - Hayvan ekleme formu ve fotoğraf yükleme (`/Hayvan/Ekle`, Ayşe)
+9. `09_hayvan_detay.png` - Hayvan detayı, aşı takvimi ve randevular (`/Hayvan/Detay/1`, Ayşe)
+10. `10_asi_takvimi.png` - Aşı takvimi (`/Aşı`, Ayşe)
+11. `11_randevu_al.png` - Randevu alma formu ve uygun saat düğmeleri (`/Randevu/Ekle`, Ayşe)
+12. `12_randevu_cakisma.png` - Dolu saat seçilince çıkan çakışma uyarısı (Ayşe)
+13. `13_randevularim.png` - Randevularım (`/Randevu`, Ayşe)
+14. `14_erisim_engellendi.png` - Üye yönetim sayfasını açmaya çalışınca (`/Yönetim`, Ayşe)
+15. `15_veteriner_randevular.png` - Veterinerin randevuları, onaylama ve reddetme (`/Randevu`, Elif)
+16. `16_muayene_notu.png` - Muayene notu formu (`/Randevu/Muayene/<id>`, Elif)
+17. `17_musaitlik.png` - Müsaitlik saatleri (`/Veteriner/Müsaitlik`, Elif)
+18. `18_yonetim_paneli.png` - Yönetim paneli ve raporlar (`/Yönetim`, Admin)
+19. `19_hizmetler.png` - Hizmet yönetimi (`/Hizmet`, Admin)
+20. `20_veteriner_formu.png` - Veteriner ekleme formu, hizmet ve uzmanlık seçimi (`/Veteriner/Ekle`, Admin)
+21. `21_uzmanliklar.png` - Uzmanlık alanları (`/Uzmanlık`, Admin)
+22. `22_klinik_bilgileri.png` - Klinik bilgileri ve çalışma saatleri (`/Klinik`, Admin)
+23. `23_kullanicilar.png` - Kullanıcı yönetimi ve rol değiştirme (`/Kullanıcı`, Admin)
+24. `24_profil_mcp_anahtari.png` - Profil sayfası ve MCP anahtarı üretme (`/Hesap/Profil`, Ayşe)
+25. `25_mcp_istemci.png` - MCP istemcisinden araç çağrısı (Ayşe'nin anahtarıyla, MCP bölümünde)
 
-**Anasayfa**
+Anasayfa:
 
 ![Anasayfa](docs/ekran_goruntuleri/01_anasayfa.png)
 
-**Giriş ve kayıt**
+Giriş ve kayıt:
 
 ![Giriş sayfası](docs/ekran_goruntuleri/02_giris.png)
 ![Kayıt sayfası doğrulama mesajları](docs/ekran_goruntuleri/03_kayit_dogrulama.png)
 
-**Veterinerler**
+Veterinerler:
 
 ![Veterinerlerimiz](docs/ekran_goruntuleri/04_veterinerler.png)
 ![Veteriner detayı](docs/ekran_goruntuleri/05_veteriner_detay.png)
 
-**Üye sayfaları**
+Üye sayfaları:
 
 ![Üye anasayfası](docs/ekran_goruntuleri/06_uye_anasayfa.png)
 ![Hayvanlarım](docs/ekran_goruntuleri/07_hayvanlarim.png)
@@ -393,13 +372,13 @@ Ekran görüntüleri `docs/ekran_goruntuleri/` klasöründedir.
 ![Randevularım](docs/ekran_goruntuleri/13_randevularim.png)
 ![Erişim engellendi](docs/ekran_goruntuleri/14_erisim_engellendi.png)
 
-**Veteriner sayfaları**
+Veteriner sayfaları:
 
 ![Veterinerin randevuları](docs/ekran_goruntuleri/15_veteriner_randevular.png)
 ![Muayene notu](docs/ekran_goruntuleri/16_muayene_notu.png)
 ![Müsaitlik saatleri](docs/ekran_goruntuleri/17_musaitlik.png)
 
-**Yönetici sayfaları**
+Yönetici sayfaları:
 
 ![Yönetim paneli](docs/ekran_goruntuleri/18_yonetim_paneli.png)
 ![Hizmet yönetimi](docs/ekran_goruntuleri/19_hizmetler.png)
@@ -408,42 +387,29 @@ Ekran görüntüleri `docs/ekran_goruntuleri/` klasöründedir.
 ![Klinik bilgileri](docs/ekran_goruntuleri/22_klinik_bilgileri.png)
 ![Kullanıcı yönetimi](docs/ekran_goruntuleri/23_kullanicilar.png)
 
-**Profil ve MCP anahtarı**
+Profil ve MCP anahtarı:
 
 ![Profil ve MCP anahtarı](docs/ekran_goruntuleri/24_profil_mcp_anahtari.png)
 
-## 9. REST API
+## REST API
 
-### 9.1 Genel bilgiler
+Genel bilgiler:
 
-- Bütün uçlar `/api` ile başlar ve JSON döner. JSON alan adları Türkçedir.
-- Kimlik doğrulama: Siteye giriş yapınca oluşan çerez ya da Profil sayfasından üretilen MCP anahtarı (`Authorization: Bearer <anahtar>`) kabul edilir. Yalnız `GET /api/veterinerler/uygun` giriş yapmadan kullanılabilir, çünkü randevu formu da bu ucu kullanıyor.
-- Varlıklar doğrudan dönmez; her uç `Dto/` klasöründeki DTO sınıflarını döner.
-- Filtreleme ve raporlar LINQ sorgularıyla yapılır.
-- Hatalarda gövde `{ "hata": "...", "alanlar": { ... } }` biçimindedir (`Hata_Dto`).
+- Bütün uçlar `/api` ile başlıyor ve JSON döndürüyor, JSON alan adları Türkçe.
+- Kimlik doğrulama için siteye giriş yapınca oluşan çerez ya da Profil sayfasından üretilen MCP anahtarı (`Authorization: Bearer <anahtar>`) kullanılabiliyor. Sadece `GET /api/veterinerler/uygun` girişsiz çalışıyor, çünkü randevu formu da bu ucu kullanıyor.
+- Varlıkları doğrudan döndürmüyorum, her uç `Dto/` klasöründeki DTO sınıflarını döndürüyor.
+- Filtreleme ve raporlar LINQ sorgularıyla yapılıyor.
+- Hata olunca gövde `{ "hata": "...", "alanlar": { ... } }` biçiminde dönüyor (`Hata_Dto`).
 
-Kullanılan durum kodları:
+Durum kodları: 200 okuma, güncelleme, onaylama, reddetme ve iptal; 201 yeni kayıt; 204 silme; 400 doğrulama hatası; 401 giriş yapılmamış; 403 rol yetkisi yok; 404 kayıt yok ya da başkasına ait; 409 çakışma (dolu saat, aynı adlı hizmet, randevusu olan hizmeti silme).
 
-| Kod | Ne zaman |
-|---|---|
-| 200 | Okuma, güncelleme, onaylama, reddetme, iptal |
-| 201 | Yeni kayıt oluşturuldu |
-| 204 | Kayıt silindi |
-| 400 | Doğrulama hatası |
-| 401 | Giriş yapılmamış |
-| 403 | Rol yetkisi yok |
-| 404 | Kayıt yok ya da başka bir kullanıcıya ait |
-| 409 | Çakışma (dolu saat, aynı adlı hizmet, randevusu olan hizmeti silme) |
-
-Örnek `curl` çağrısı (anahtar Profil sayfasından alınır):
+Örnek `curl` çağrısı (anahtar Profil sayfasından alınıyor):
 
 ```bash
 curl -H "Authorization: Bearer vk_..." http://localhost:5080/api/hayvanlar
 ```
 
-Aşağıdaki örnekler uygulama tohum verisiyle çalışırken alınmış gerçek çıktılardır.
-
-### 9.2 Uç listesi
+### Uç listesi
 
 | Metot | Yol | Açıklama | Yetki |
 |---|---|---|---|
@@ -478,18 +444,17 @@ Aşağıdaki örnekler uygulama tohum verisiyle çalışırken alınmış gerçe
 | GET | `/api/raporlar/hizmetler?ilk_tarih=&son_tarih=` | Hizmet türüne göre randevu sayısı ve ciro | Admin |
 | GET | `/api/raporlar/veterinerler?ilk_tarih=&son_tarih=` | Veteriner bazında randevu sayısı ve ciro | Admin |
 
+### Örnek istek ve yanıtlar
 
-### 9.3 Örnek istek ve yanıt
+Aşağıdaki çıktıları uygulama örnek verilerle çalışırken aldım.
 
-**GET `/api/hayvanlar`** – Giriş yapan kullanıcının görebildiği hayvanlar. `tur` ve `ara` ile filtrelenebilir.
-
-İstek (Üye Ayşe hesabıyla):
+GET `/api/hayvanlar` - giriş yapan kullanıcının görebildiği hayvanlar, `tur` ve `ara` ile filtrelenebiliyor. Ayşe'nin hesabıyla:
 
 ```http
 GET /api/hayvanlar
 ```
 
-Yanıt: `200 OK`
+Yanıt `200 OK`:
 
 ```json
 [
@@ -520,9 +485,7 @@ Yanıt: `200 OK`
 ]
 ```
 
-**POST `/api/hayvanlar`** – Yeni hayvan ekler. Üye eklediğinde sahibi kendisi olur; Admin eklerken `sahip_id` gönderir.
-
-İstek (Üye Ayşe hesabıyla):
+POST `/api/hayvanlar` - yeni hayvan ekler. Üye eklerse sahibi kendisi oluyor, Admin eklerken `sahip_id` gönderiyor. Ayşe'nin hesabıyla:
 
 ```http
 POST /api/hayvanlar
@@ -538,7 +501,7 @@ Content-Type: application/json
 }
 ```
 
-Yanıt: `201 Created`
+Yanıt `201 Created`:
 
 ```json
 {
@@ -555,9 +518,7 @@ Yanıt: `201 Created`
 }
 ```
 
-Boş gövdeyle gönderilirse doğrulama hataları döner:
-
-İstek (Üye Ayşe hesabıyla):
+Boş gövde gönderilirse doğrulama hataları dönüyor:
 
 ```http
 POST /api/hayvanlar
@@ -566,7 +527,7 @@ Content-Type: application/json
 {}
 ```
 
-Yanıt: `400 Bad Request`
+Yanıt `400 Bad Request`:
 
 ```json
 {
@@ -580,16 +541,16 @@ Yanıt: `400 Bad Request`
 }
 ```
 
-## 10. MCP Sunucusu
+## MCP Sunucusu
 
-Uygulama, Model Context Protocol (MCP) sunucusu da içeriyor. Bu sayede VS Code gibi MCP destekleyen bir istemcideki yapay zekâ asistanı, kullanıcının hesabıyla uygulamadaki araçları çağırabiliyor. Sunucu resmî `ModelContextProtocol.AspNetCore` paketiyle yazıldı, araçlar `Mcp/Klinik_Araçları.cs` dosyasında.
+Uygulamada bir de Model Context Protocol (MCP) sunucusu var. MCP destekleyen bir istemci (ör. VS Code) kullanıcının hesabıyla uygulamadaki araçları çağırabiliyor. Sunucuyu `ModelContextProtocol.AspNetCore` paketiyle yazdım, araçlar `Mcp/Klinik_Araçları.cs` dosyasında.
 
-### 10.1 Bağlantı ve kimlik doğrulama
+### Bağlantı ve kimlik doğrulama
 
-- **Adres:** `http://localhost:5080/mcp` (Streamable HTTP)
-- **Anahtar alma:** Siteye giriş yapıp **Profilim** sayfasındaki "MCP Anahtarı" bölümünden **Anahtar Üret** düğmesine basılır. Anahtar `vk_` ile başlar ve yalnız bir kez gösterilir. Veritabanında anahtarın kendisi değil, SHA-256 özeti tutulur. Aynı sayfadan anahtar yenilenebilir ya da silinebilir.
-- **Kullanım:** Her istekte `Authorization: Bearer <anahtar>` başlığı gönderilir. Anahtarsız ya da yanlış anahtarla gelen istek `401` alır.
-- Araçlar anahtarın sahibi olan kullanıcı adına çalışır ve REST API ile aynı servisleri kullanır. Bu yüzden bir üye MCP üzerinden de yalnız kendi hayvanlarını ve randevularını görür.
+- Adres: `http://localhost:5080/mcp` (Streamable HTTP)
+- Anahtar almak için siteye girip Profilim sayfasındaki "MCP Anahtarı" bölümünden "Anahtar Üret" düğmesine basılıyor. Anahtar `vk_` ile başlıyor ve sadece bir kere gösteriliyor. Veritabanında anahtarın kendisi değil SHA-256 özeti tutuluyor. Aynı sayfadan anahtar yenilenebilir ya da silinebilir.
+- Her istekte `Authorization: Bearer <anahtar>` başlığı gönderiliyor. Anahtarsız ya da yanlış anahtarla gelen istek `401` alıyor.
+- Araçlar anahtarın sahibi olan kullanıcı adına çalışıyor ve REST API ile aynı servisleri kullanıyor. Yani bir üye MCP'den de sadece kendi hayvanlarını ve randevularını görüyor.
 
 VS Code için örnek ayar (`.vscode/mcp.json`):
 
@@ -607,17 +568,15 @@ VS Code için örnek ayar (`.vscode/mcp.json`):
 }
 ```
 
-MCP Inspector ile denemek için de bağlantı türü "Streamable HTTP", adres `http://localhost:5080/mcp` seçilip aynı `Authorization` başlığı eklenir.
+MCP Inspector ile denerken bağlantı türü "Streamable HTTP", adres `http://localhost:5080/mcp` seçilip aynı `Authorization` başlığı ekleniyor.
 
-Anahtarsız istek:
+Anahtarsız istek `401 Unauthorized` dönüyor:
 
 ```bash
 curl -i -X POST http://localhost:5080/mcp -H "Content-Type: application/json" -H "Accept: application/json, text/event-stream" -d '{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{}}'
 ```
 
-Yanıt: `401 Unauthorized`
-
-Anahtarlı bir araç çağrısı:
+Anahtarlı araç çağrısı:
 
 ```bash
 curl -X POST http://localhost:5080/mcp \
@@ -627,24 +586,22 @@ curl -X POST http://localhost:5080/mcp \
   -d '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"asi_takvimi","arguments":{"hayvan_adi":"Pamuk"}}}'
 ```
 
-Sunucu yanıtı `text/event-stream` biçiminde döner (`event: message` ve `data: {...}` satırları). Aracın sonucu `result.content[0].text` alanındaki JSON metnidir. Aşağıdaki örneklerde bu metni okunaklı olsun diye biçimlendirdim.
+Yanıt `text/event-stream` olarak geliyor (`event: message` ve `data: {...}` satırları). Aracın sonucu `result.content[0].text` alanındaki JSON metni. Aşağıda okunsun diye bu metni biçimlendirdim.
 
-### 10.2 Araçlar
+### Araçlar
 
 | Araç | Girdiler | Ne yapar | Tür |
 |---|---|---|---|
-| `hizmet_listesi` | – | Aktif hizmetleri süre ve ücretiyle listeler | Okuma |
-| `hayvanlarim` | – | Kullanıcının evcil hayvanlarını listeler | Okuma |
+| `hizmet_listesi` | yok | Aktif hizmetleri süre ve ücretiyle listeler | Okuma |
+| `hayvanlarim` | yok | Kullanıcının evcil hayvanlarını listeler | Okuma |
 | `uygun_saatler` | `hizmet_id`, `tarih` (yyyy-MM-dd), isteğe bağlı `veteriner_id` | O gün boş olan veterinerleri ve saatleri listeler | Okuma |
 | `asi_takvimi` | isteğe bağlı `hayvan_adi` | Hayvanın aşı geçmişini ve yaklaşan dozlarını döner | Okuma |
 | `randevularim` | isteğe bağlı `durum` | Kullanıcının randevularını listeler | Okuma |
-| `randevu_olustur` | `hayvan_adi` (ad ya da id), `hizmet_id`, `veteriner_id`, `tarih_saat` (yyyy-MM-dd HH:mm), isteğe bağlı `not` | "Bekliyor" durumunda randevu oluşturur; çakışma varsa nedenini ve o günün boş saatlerini döner | Yazma |
+| `randevu_olustur` | `hayvan_adi` (ad ya da id), `hizmet_id`, `veteriner_id`, `tarih_saat` (yyyy-MM-dd HH:mm), isteğe bağlı `not` | "Bekliyor" durumunda randevu oluşturur, çakışma varsa nedenini ve o günün boş saatlerini döner | Yazma |
 
-Aşağıdaki örnek Ayşe'nin (Üye) hesabıyla üretilen anahtarla alınmıştır.
+### Örnek: asi_takvimi
 
-### 10.3 Örnek araç çağrısı
-
-**`asi_takvimi`** – "Pamuk'un bir sonraki aşısı ne zaman?" sorusunun cevabı buradan gelir.
+Ayşe'nin (Üye) anahtarıyla aldım. "Pamuk'un bir sonraki aşısı ne zaman?" sorusunun cevabı bu araçtan geliyor.
 
 Girdi (`arguments`):
 
@@ -734,8 +691,8 @@ Aracın döndürdüğü metin:
 ]
 ```
 
-### 10.4 MCP istemcisinden kullanım
+### MCP istemcisinden kullanım
 
-Aşağıdaki görüntüde bir MCP istemcisine uygulama bağlanmış ve araçlar soru sorularak çağrılmıştır.
+Aşağıdaki görüntüde uygulama bir MCP istemcisine bağlı ve araçlar soru sorularak çağrılıyor.
 
 ![MCP istemcisinden araç çağrısı](docs/ekran_goruntuleri/25_mcp_istemci.png)

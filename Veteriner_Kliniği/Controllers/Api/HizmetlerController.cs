@@ -20,16 +20,6 @@ public class HizmetlerController : Api_TemelController
         _context = context;
     }
 
-    private async Task<bool> ad_kullanılıyor_mu(string ad, int hariç_id)
-    {
-        var adlar = await _context.hizmetler
-            .Where(h => h.id != hariç_id)
-            .Select(h => h.ad)
-            .ToListAsync();
-
-        return adlar.Any(a => Biçim.aynı_mı(a, ad));
-    }
-
     [HttpGet]
     public async Task<ActionResult<List<Hizmet_Dto>>> Listele([FromQuery] bool? aktif)
     {
@@ -41,7 +31,13 @@ public class HizmetlerController : Api_TemelController
         }
 
         var hizmetler = await sorgu.OrderBy(h => h.ad).ToListAsync();
-        return hizmetler.Select(Dto_Dönüştürücü.hizmet).ToList();
+
+        List<Hizmet_Dto> sonuç = new List<Hizmet_Dto>();
+        foreach (var h in hizmetler)
+        {
+            sonuç.Add(Dto_Dönüştürücü.hizmet(h));
+        }
+        return sonuç;
     }
 
     [HttpGet("{id}")]
@@ -66,14 +62,19 @@ public class HizmetlerController : Api_TemelController
             return çakışma(ad + " adında bir hizmet zaten var.");
         }
 
-        var hizmet = new Hizmet
+        Hizmet hizmet = new Hizmet();
+        hizmet.ad = ad;
+        if (string.IsNullOrWhiteSpace(girdi.açıklama))
         {
-            ad = ad,
-            açıklama = string.IsNullOrWhiteSpace(girdi.açıklama) ? null : girdi.açıklama.Trim(),
-            süre_dakika = girdi.süre_dakika!.Value,
-            ücret = girdi.ücret!.Value,
-            aktif_mi = girdi.aktif_mi
-        };
+            hizmet.açıklama = null;
+        }
+        else
+        {
+            hizmet.açıklama = girdi.açıklama.Trim();
+        }
+        hizmet.süre_dakika = girdi.süre_dakika!.Value;
+        hizmet.ücret = girdi.ücret!.Value;
+        hizmet.aktif_mi = girdi.aktif_mi;
 
         _context.hizmetler.Add(hizmet);
         await _context.SaveChangesAsync();
@@ -128,5 +129,22 @@ public class HizmetlerController : Api_TemelController
         await _context.SaveChangesAsync();
 
         return NoContent();
+    }
+
+    private async Task<bool> ad_kullanılıyor_mu(string ad, int hariç_id)
+    {
+        var adlar = await _context.hizmetler
+            .Where(h => h.id != hariç_id)
+            .Select(h => h.ad)
+            .ToListAsync();
+
+        foreach (string a in adlar)
+        {
+            if (Biçim.aynı_mı(a, ad))
+            {
+                return true;
+            }
+        }
+        return false;
     }
 }

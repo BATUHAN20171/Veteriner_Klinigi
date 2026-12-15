@@ -66,21 +66,33 @@ public static class Biçim
             return ay + " aylık";
         }
 
-        var yıl = ay / 12;
-        var kalan_ay = ay % 12;
-        return kalan_ay == 0 ? yıl + " yaşında" : yıl + " yaş " + kalan_ay + " ay";
+        int yıl = ay / 12;
+        int kalan_ay = ay % 12;
+        if (kalan_ay == 0)
+        {
+            return yıl + " yaşında";
+        }
+        else
+        {
+            return yıl + " yaş " + kalan_ay + " ay";
+        }
     }
 
     public static string durum_rengi(Randevu_Durumu durum)
     {
-        return durum switch
+        switch (durum)
         {
-            Randevu_Durumu.Bekliyor => "warning",
-            Randevu_Durumu.Onaylandı => "primary",
-            Randevu_Durumu.Tamamlandı => "success",
-            Randevu_Durumu.Reddedildi => "danger",
-            _ => "secondary"
-        };
+            case Randevu_Durumu.Bekliyor:
+                return "warning";
+            case Randevu_Durumu.Onaylandı:
+                return "primary";
+            case Randevu_Durumu.Tamamlandı:
+                return "success";
+            case Randevu_Durumu.Reddedildi:
+                return "danger";
+            default:
+                return "secondary";
+        }
     }
 
     public static string aşı_rengi(string durum)

@@ -45,9 +45,9 @@ public class AnasayfaController : Controller
             .OrderBy(v => v.ad).ThenBy(v => v.soyad)
             .ToListAsync();
 
-        if (User.Identity?.IsAuthenticated == true)
+        if (User.Identity != null && User.Identity.IsAuthenticated)
         {
-            var şimdi = DateTime.Now;
+            DateTime şimdi = DateTime.Now;
 
             model.yaklaşan_randevular = await _erişim.randevular(User)
                 .Include(r => r.evcil_hayvan)
@@ -69,7 +69,13 @@ public class AnasayfaController : Controller
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public IActionResult Hata()
     {
-        ViewBag.istek_no = Activity.Current?.Id ?? HttpContext.TraceIdentifier;
+        string istek_no = HttpContext.TraceIdentifier;
+        if (Activity.Current != null && Activity.Current.Id != null)
+        {
+            istek_no = Activity.Current.Id;
+        }
+
+        ViewBag.istek_no = istek_no;
         return View();
     }
 

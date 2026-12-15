@@ -15,7 +15,13 @@ public class Sonuç<T>
     public string mesaj { get; set; } = "";
     public T? veri { get; set; }
 
-    public bool başarılı_mı => tür == Sonuç_Türü.Başarılı;
+    public bool başarılı_mı
+    {
+        get
+        {
+            return tür == Sonuç_Türü.Başarılı;
+        }
+    }
 
     public static Sonuç<T> başarılı(T veri, string mesaj)
     {

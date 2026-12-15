@@ -27,6 +27,10 @@ body > .container {
     flex: 1 0 auto;
 }
 
+.validation-summary-valid {
+    display: none;
+}
+
 .bg-marka {
     background-color: var(--marka);
 }
@@ -68,7 +72,7 @@ body > .container {
 .btn-marka {
     background-color: var(--marka);
     border-color: var(--marka);
-    color: #fff;
+    color: #ffffff;
 }
 
 .btn-marka:hover,
@@ -113,15 +117,11 @@ body > .container {
     color: #fff;
 }
 
-.kart,
-.istatistik {
+.kart {
     background-color: var(--kar);
     border: 1px solid var(--sis);
     border-radius: 14px;
     box-shadow: var(--golge);
-}
-
-.kart {
     padding: 1.25rem;
     margin-bottom: 1.25rem;
 }
@@ -136,7 +136,7 @@ body > .container {
 }
 
 .kucuk-kart {
-    background-color: #fff;
+    background-color: #FFFFFF;
     border: 1px solid var(--sis);
     border-top: 3px solid var(--marka);
     border-radius: 10px;
@@ -200,15 +200,6 @@ body > .container {
     margin-bottom: .8rem;
 }
 
-.giris-kutusu {
-    border-top: 4px solid var(--marka);
-}
-
-.giris-kutusu .logo {
-    width: 64px;
-    height: 64px;
-}
-
 .zirve-ayrac {
     height: 10px;
     margin: 1.5rem 0;
@@ -252,6 +243,10 @@ body > .container {
 }
 
 .istatistik {
+    background-color: var(--kar);
+    border: 1px solid var(--sis);
+    border-radius: 14px;
+    box-shadow: var(--golge);
     padding: 1rem;
     text-align: center;
     margin-bottom: 1rem;
@@ -322,10 +317,6 @@ body > .container {
     font-weight: 500;
 }
 
-.validation-summary-valid {
-    display: none;
-}
-
 .field-validation-error,
 .validation-summary-errors {
     color: #c0392b;
@@ -375,6 +366,19 @@ body > .container {
 .alt-bilgi .alt-cizgi {
     border-top: 1px solid rgba(255, 255, 255, .12);
     color: #8ea6c4;
+}
+
+.giris-kutusu {
+    border-top: 4px solid var(--marka);
+}
+
+.giris-kutusu .logo {
+    width: 64px;
+    height: 64px;
+}
+
+.alt-bilgi a {
+    text-decoration: none;
 }
 
 @media (max-width: 767.98px) {

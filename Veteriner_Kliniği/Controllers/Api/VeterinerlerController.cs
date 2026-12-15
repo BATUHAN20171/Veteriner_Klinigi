@@ -22,15 +22,6 @@ public class VeterinerlerController : Api_TemelController
         _randevu_servisi = randevu_servisi;
     }
 
-    private IQueryable<Veteriner> detaylı_sorgu()
-    {
-        return _context.veterinerler
-            .Include(v => v.uzmanlıklar)
-            .Include(v => v.hizmetler)
-            .Include(v => v.müsaitlikler)
-            .AsSplitQuery();
-    }
-
     [HttpGet]
     public async Task<ActionResult<List<Veteriner_Dto>>> Listele([FromQuery] int? hizmet_id, [FromQuery(Name = "uzmanlik_id")] int? uzmanlık_id)
     {
@@ -46,8 +37,24 @@ public class VeterinerlerController : Api_TemelController
             sorgu = sorgu.Where(v => v.uzmanlıklar.Any(u => u.id == uzmanlık_id.Value));
         }
 
-        var veterinerler = await sorgu.OrderBy(v => v.ad).ThenBy(v => v.soyad).ToListAsync();
-        return veterinerler.Select(Dto_Dönüştürücü.veteriner).ToList();
+        List<Veteriner> veterinerler = await sorgu.OrderBy(v => v.ad).ThenBy(v => v.soyad).ToListAsync();
+
+        var liste = new List<Veteriner_Dto>();
+        for (int i = 0; i < veterinerler.Count; i++)
+        {
+            liste.Add(Dto_Dönüştürücü.veteriner(veterinerler[i]));
+        }
+
+        return liste;
+    }
+
+    private IQueryable<Veteriner> detaylı_sorgu()
+    {
+        return _context.veterinerler
+            .Include(v => v.uzmanlıklar)
+            .Include(v => v.hizmetler)
+            .Include(v => v.müsaitlikler)
+            .AsSplitQuery();
     }
 
     [HttpGet("{id}")]
@@ -97,7 +104,7 @@ public class VeterinerlerController : Api_TemelController
             }
         }
 
-        var gün = tarih.Value.Date;
+        DateTime gün = tarih.Value.Date;
         var liste = await _randevu_servisi.uygun_saatler(hizmet.id, gün, veteriner_id, hariç_tutulan);
         return Dto_Dönüştürücü.uygun_saatler(hizmet, gün, liste);
     }

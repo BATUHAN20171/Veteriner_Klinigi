@@ -62,7 +62,14 @@
                                 }
                             </td>
                             <td>@satır.e_posta</td>
-                            <td>@(string.IsNullOrWhiteSpace(satır.telefon) ? "-" : satır.telefon)</td>
+                            @if (string.IsNullOrWhiteSpace(satır.telefon))
+                            {
+                                <td>-</td>
+                            }
+                            else
+                            {
+                                <td>@satır.telefon</td>
+                            }
                             <td>
                                 @if (satır.rol == Roller.admin)
                                 {

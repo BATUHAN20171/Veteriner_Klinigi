@@ -11,14 +11,24 @@ public abstract class Api_TemelController : ControllerBase
 {
     protected ObjectResult hata_döndür<T>(Sonuç<T> sonuç)
     {
-        var kod = sonuç.tür switch
+        int kod = 500;
+
+        if (sonuç.tür == Sonuç_Türü.Geçersiz)
         {
-            Sonuç_Türü.Geçersiz => StatusCodes.Status400BadRequest,
-            Sonuç_Türü.Bulunamadı => StatusCodes.Status404NotFound,
-            Sonuç_Türü.Çakışma => StatusCodes.Status409Conflict,
-            Sonuç_Türü.Yetkisiz => StatusCodes.Status403Forbidden,
-            _ => StatusCodes.Status500InternalServerError
-        };
+            kod = 400;
+        }
+        else if (sonuç.tür == Sonuç_Türü.Bulunamadı)
+        {
+            kod = 404;
+        }
+        else if (sonuç.tür == Sonuç_Türü.Çakışma)
+        {
+            kod = 409;
+        }
+        else if (sonuç.tür == Sonuç_Türü.Yetkisiz)
+        {
+            kod = 403;
+        }
 
         return StatusCode(kod, new Hata_Dto { hata = sonuç.mesaj });
     }

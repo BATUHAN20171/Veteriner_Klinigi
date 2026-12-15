@@ -10,7 +10,7 @@
     <div class="metin">
         <span class="ust-yazi"><i class="bi bi-geo-alt-fill"></i> Kocasinan / Kayseri</span>
         <h1 class="display-6">@(Model.klinik?.ad ?? "Kayseri Hayvan Hastanesi")</h1>
-        <p class="lead">Erciyes'in eteklerinde evcil dostlarınız için muayene, aşı ve tedavi. Randevunuzu buradan kolayca alabilir, aşı takvimini takip edebilirsiniz.</p>
+        <p class="lead">Kedi, köpek ve diğer evcil hayvanlar için muayene, aşı ve tedavi. Randevunuzu siteden alabilir, hayvanınızın aşılarını buradan takip edebilirsiniz.</p>
         <div class="d-flex flex-wrap gap-2 justify-content-center justify-content-md-start">
             @if (!veteriner_mi)
             {
@@ -36,7 +36,14 @@
             <div class="istatistik">
                 <i class="bi bi-heart"></i>
                 <div class="sayi">@Model.hayvan_sayısı</div>
-                <div class="baslik">@(personel_mi ? "Kayıtlı Hayvan" : "Hayvanım")</div>
+                @if (personel_mi)
+                {
+                    <div class="baslik">Kayıtlı Hayvan</div>
+                }
+                else
+                {
+                    <div class="baslik">Hayvanım</div>
+                }
             </div>
         </div>
         <div class="col-sm-6 col-lg-3">
@@ -134,6 +141,8 @@
 
     <div class="zirve-ayrac"></div>
 }
+
+
 
 <div class="row">
     <div class="col-lg-5">

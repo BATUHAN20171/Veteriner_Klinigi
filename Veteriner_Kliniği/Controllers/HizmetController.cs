@@ -26,12 +26,14 @@ public class HizmetController : Controller
             sorgu = sorgu.Where(h => EF.Functions.Like(h.ad, aranan));
         }
 
-        var hizmetler = await sorgu.OrderBy(h => h.ad).ToListAsync();
+        List<Hizmet> hizmetler = await sorgu.OrderBy(h => h.ad).ToListAsync();
 
-        ViewBag.randevu_sayıları = await _context.randevular
+        Dictionary<int, int> sayılar = await _context.randevular
             .GroupBy(r => r.hizmet_id)
             .Select(g => new { hizmet_id = g.Key, sayı = g.Count() })
             .ToDictionaryAsync(x => x.hizmet_id, x => x.sayı);
+
+        ViewBag.randevu_sayıları = sayılar;
         ViewBag.ara = ara;
 
         return View(hizmetler);
@@ -50,8 +52,9 @@ public class HizmetController : Controller
         if (ModelState.IsValid)
         {
             hizmet.ad = hizmet.ad.Trim();
-            var ad = hizmet.ad;
-            if (await _context.hizmetler.AnyAsync(h => h.ad == ad))
+            string ad = hizmet.ad;
+            bool aynı_isim_var = await _context.hizmetler.AnyAsync(h => h.ad == ad);
+            if (aynı_isim_var)
             {
                 ModelState.AddModelError(nameof(hizmet.ad), "Bu isimde bir hizmet zaten var.");
             }
@@ -125,12 +128,10 @@ public class HizmetController : Controller
     public async Task<IActionResult> Sil(int id)
     {
         var hizmet = await _context.hizmetler.FindAsync(id);
-        if (hizmet == null)
-        {
-            return NotFound();
-        }
+        if (hizmet == null) return NotFound();
 
-        if (await _context.randevular.AnyAsync(r => r.hizmet_id == id))
+        int randevu_sayısı = await _context.randevular.CountAsync(r => r.hizmet_id == id);
+        if (randevu_sayısı > 0)
         {
             TempData["hata"] = hizmet.ad + " hizmetine ait randevular olduğu için silinemez. Bunun yerine hizmeti pasif yapabilirsiniz.";
             return RedirectToAction(nameof(Index));

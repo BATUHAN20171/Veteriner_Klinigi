@@ -92,18 +92,39 @@ public class Rapor_Servisi
 
         var veterinerler = await _context.veterinerler.ToListAsync();
 
-        var rapor = from v in veterinerler
-                    join r in randevular on v.id equals r.veteriner_id into grup
-                    select new Veteriner_Raporu
-                    {
-                        veteriner_id = v.id,
-                        veteriner = v.tam_ad,
-                        randevu_sayısı = grup.Count(),
-                        bekleyen = grup.Count(r => r.durum == Randevu_Durumu.Bekliyor),
-                        onaylanan = grup.Count(r => r.durum == Randevu_Durumu.Onaylandı),
-                        tamamlanan = grup.Count(r => r.durum == Randevu_Durumu.Tamamlandı),
-                        ciro = grup.Where(r => r.durum == Randevu_Durumu.Tamamlandı).Sum(r => r.ücret)
-                    };
+        List<Veteriner_Raporu> rapor = new List<Veteriner_Raporu>();
+        foreach (var v in veterinerler)
+        {
+            Veteriner_Raporu satır = new Veteriner_Raporu();
+            satır.veteriner_id = v.id;
+            satır.veteriner = v.tam_ad;
+
+            foreach (var r in randevular)
+            {
+                if (r.veteriner_id != v.id)
+                {
+                    continue;
+                }
+
+                satır.randevu_sayısı++;
+
+                switch (r.durum)
+                {
+                    case Randevu_Durumu.Bekliyor:
+                        satır.bekleyen++;
+                        break;
+                    case Randevu_Durumu.Onaylandı:
+                        satır.onaylanan++;
+                        break;
+                    case Randevu_Durumu.Tamamlandı:
+                        satır.tamamlanan++;
+                        satır.ciro = satır.ciro + r.ücret;
+                        break;
+                }
+            }
+
+            rapor.Add(satır);
+        }
 
         return rapor.OrderByDescending(x => x.randevu_sayısı).ThenBy(x => x.veteriner).ToList();
     }

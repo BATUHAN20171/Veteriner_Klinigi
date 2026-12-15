@@ -43,7 +43,13 @@ public class YönetimController : Controller
             ilk_tarih = ilk_tarih,
             son_tarih = son_tarih
         };
-        model.toplam_ciro = model.hizmet_raporu.Sum(h => h.ciro);
+
+        decimal toplam = 0;
+        foreach (var satır in model.hizmet_raporu)
+        {
+            toplam = toplam + satır.ciro;
+        }
+        model.toplam_ciro = toplam;
 
         ViewBag.bekleyenler = await _context.randevular
             .Include(r => r.evcil_hayvan)

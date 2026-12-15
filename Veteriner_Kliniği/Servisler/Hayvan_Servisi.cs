@@ -34,18 +34,48 @@ public class Hayvan_Servisi
 
         if (!string.IsNullOrWhiteSpace(tür))
         {
-            hayvanlar = hayvanlar.Where(h => Yardımcılar.Biçim.aynı_mı(h.tür, tür)).ToList();
+            var liste = new List<Evcil_Hayvan>();
+            foreach (var h in hayvanlar)
+            {
+                if (Yardımcılar.Biçim.aynı_mı(h.tür, tür))
+                {
+                    liste.Add(h);
+                }
+            }
+            hayvanlar = liste;
         }
 
         if (!string.IsNullOrWhiteSpace(ara))
         {
-            var aranan = ara.Trim();
+            string aranan = ara.Trim();
             var karşılaştırıcı = Yardımcılar.Biçim.türkçe.CompareInfo;
-            hayvanlar = hayvanlar.Where(h =>
-                karşılaştırıcı.IndexOf(h.ad, aranan, System.Globalization.CompareOptions.IgnoreCase) >= 0
-                || (h.ırk != null && karşılaştırıcı.IndexOf(h.ırk, aranan, System.Globalization.CompareOptions.IgnoreCase) >= 0)
-                || (h.sahip != null && karşılaştırıcı.IndexOf(h.sahip.tam_ad, aranan, System.Globalization.CompareOptions.IgnoreCase) >= 0))
-                .ToList();
+            var seçenek = System.Globalization.CompareOptions.IgnoreCase;
+            List<Evcil_Hayvan> bulunanlar = new List<Evcil_Hayvan>();
+
+            foreach (var h in hayvanlar)
+            {
+                bool bulundu = false;
+
+                if (karşılaştırıcı.IndexOf(h.ad, aranan, seçenek) >= 0)
+                {
+                    bulundu = true;
+                }
+                if (h.ırk != null && karşılaştırıcı.IndexOf(h.ırk, aranan, seçenek) >= 0)
+                {
+                    bulundu = true;
+                }
+                if (h.sahip != null && karşılaştırıcı.IndexOf(h.sahip.tam_ad, aranan, seçenek) >= 0)
+                {
+                    bulundu = true;
+                }
+
+                if (bulundu)
+                {
+                    bulunanlar.Add(h);
+                }
+            }
+
+            hayvanlar = bulunanlar;
         }
 
         return hayvanlar;
@@ -157,8 +187,8 @@ public class Hayvan_Servisi
             return Sonuç<Evcil_Hayvan>.hata(Sonuç_Türü.Bulunamadı, "Evcil hayvan bulunamadı.");
         }
 
-        var şimdi = DateTime.Now;
-        var aktif_randevu_var_mı = await _context.randevular.AnyAsync(r => r.evcil_hayvan_id == id
+        DateTime şimdi = DateTime.Now;
+        bool aktif_randevu_var_mı = await _context.randevular.AnyAsync(r => r.evcil_hayvan_id == id
             && (r.durum == Randevu_Durumu.Bekliyor || r.durum == Randevu_Durumu.Onaylandı)
             && r.başlangıç > şimdi);
         if (aktif_randevu_var_mı)

@@ -65,7 +65,16 @@
                     </tr>
                     <tr>
                         <th>Sahibin Notu</th>
-                        <td>@(string.IsNullOrWhiteSpace(Model.sahip_notu) ? "-" : Model.sahip_notu)</td>
+                        <td>
+                            @if (string.IsNullOrWhiteSpace(Model.sahip_notu))
+                            {
+                                <span>-</span>
+                            }
+                            else
+                            {
+                                @Model.sahip_notu
+                            }
+                        </td>
                     </tr>
                     @if (!string.IsNullOrWhiteSpace(Model.red_nedeni))
                     {
@@ -94,7 +103,16 @@
                         </tr>
                         <tr>
                             <th>Tedavi</th>
-                            <td>@(string.IsNullOrWhiteSpace(Model.muayene_notu.tedavi) ? "-" : Model.muayene_notu.tedavi)</td>
+                            <td>
+                                @if (Model.muayene_notu.tedavi == null || Model.muayene_notu.tedavi.Trim() == "")
+                                {
+                                    <span>-</span>
+                                }
+                                else
+                                {
+                                    @Model.muayene_notu.tedavi
+                                }
+                            </td>
                         </tr>
                         <tr>
                             <th>Açıklama</th>

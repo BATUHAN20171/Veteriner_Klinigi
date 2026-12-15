@@ -85,7 +85,7 @@ function saatleri_getir() {
             }
 
             liste.empty();
-            var düğme_sayısı = 0;
+            let düğme_sayısı = 0;
 
             $.each(veri.veterinerler || [], function (i, satır) {
                 $.each(satır.saatler || [], function (j, saat) {
@@ -102,7 +102,7 @@ function saatleri_getir() {
                 });
             });
 
-            if (düğme_sayısı === 0) {
+            if (düğme_sayısı == 0) {
                 saat_mesajı_yaz("Bu tarihte uygun saat bulunamadı.");
                 return;
             }
@@ -127,7 +127,7 @@ function fotoğraf_önizle(dosya_kutusu) {
         return;
     }
 
-    var okuyucu = new FileReader();
+    let okuyucu = new FileReader();
     okuyucu.onload = function (olay) {
         önizleme.attr("src", olay.target.result).removeClass("d-none");
     };
@@ -139,9 +139,9 @@ function anahtarı_kopyala() {
     var düğme = $("#anahtar_kopyala");
     var anahtar = kutu.val();
 
-    var bitti = function () {
-        düğme.html("<i class=\"bi bi-check2\"></i> Kopyalandı");
-    };
+    function bitti() {
+        düğme.html('<i class="bi bi-check2"></i> Kopyalandı');
+    }
 
     if (navigator.clipboard && window.isSecureContext) {
         navigator.clipboard.writeText(anahtar).then(bitti);
@@ -152,7 +152,7 @@ function anahtarı_kopyala() {
     }
 }
 
-$(function () {
+$(document).ready(function () {
     $(document).on("submit", ".silme-formu", function () {
         var mesaj = $(this).data("mesaj") || "Bu kaydı silmek istediğinize emin misiniz?";
         return confirm(mesaj);
@@ -168,7 +168,7 @@ $(function () {
         veterinerleri_getir().always(saatleri_getir);
     });
 
-    $("#veteriner_secimi").on("change", function () {
+    $("#veteriner_secimi").change(function () {
         saatleri_getir();
     });
 
